@@ -1,0 +1,49 @@
+{
+ "version": "1.0.0",
+ "notes": "١.٠.٠: أول نسخة من برنامج تصميم المطابخ أوفلاين — ٥ خطوات، كتالوج كامل، توليد ٣ اقتراحات، أسعار وتقطيع وتصدير، وتحديث من جوه البرنامج.",
+ "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.0/Kitchen-Design-v1.0.0.zip",
+ "files": [
+  {
+   "path": "START.bat",
+   "sha256": "032cf09886545a1b2a800ba694037768b77f48446498f6b9589f371dd24257a9",
+   "size": 621
+  },
+  {
+   "path": "README-AR.txt",
+   "sha256": "abbff6756bf48ff81891537ca30b9b8b9dea41c1898c78567b33cc7fd9304f9b",
+   "size": 530
+  },
+  {
+   "path": "app/package.json",
+   "sha256": "ea837cb07a32291b2666c54b742cb062487577cf4903bfdacffe2f833c7786c1",
+   "size": 129
+  },
+  {
+   "path": "app/server.js",
+   "sha256": "e0c213c09935d37acd96312d3a9792c0a52ef7581e0ba0a58ea3a7fe4935cba3",
+   "size": 5787
+  },
+  {
+   "path": "app/launch.js",
+   "sha256": "23705c9115bcfc278ff1c0e50c729104d242c53d98ba5ba2cedea4a870767856",
+   "size": 1543
+  },
+  {
+   "path": "app/lib/update.js",
+   "sha256": "9d0369e7827f9898290084b432efd330ccf4578f2b42bcf9cb85d7263e95f57b",
+   "size": 6825
+  },
+  {
+   "path": "app/public/index.html",
+   "sha256": "8762956b8ef745fc37f77d3d636b4cf22be13ca46c8e41eea1328fb0cd3b2312",
+   "size": 62144
+  },
+  {
+   "path": "app/public/three.min.js",
+   "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+   "size": 669884
+  }
+ ],
+ "sha256": "ca3ea07fe06d1be0d11c48fe829d974d63e6be507b5f4f2594dd011b2c863c0a",
+ "size": 32192216
+}
