@@ -1,7 +1,7 @@
 {
- "version": "1.0.0",
- "notes": "١.٠.٠: أول نسخة من برنامج تصميم المطابخ أوفلاين — ٥ خطوات، كتالوج كامل، توليد ٣ اقتراحات، أسعار وتقطيع وتصدير، وتحديث من جوه البرنامج.",
- "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.0/Kitchen-Design-v1.0.0.zip",
+ "version": "1.0.1",
+ "notes": "١.٠.١: كتالوج أوسع (٧٨ قطعة) — ثلاجات بأنواعها (فرنساوي، سايد باي سايد، فريزر علوي/سفلي، باب واحد، مدمجة، ميني بار، ديب فريزر)، غسالات بأنواعها (فوق أوتوماتيك عادية وكبيرة، نص أوتوماتيك، أمامية، غسالة+مجفف، مجفف، غسالة أطباق عادية وصغيرة ومدمجة)، أجهزة صغيرة، وألوان وخامات أكتر وشكل كتالوج أرقى.",
+ "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.1/Kitchen-Design-v1.0.1.zip",
  "files": [
   {
    "path": "START.bat",
@@ -15,8 +15,8 @@
   },
   {
    "path": "app/package.json",
-   "sha256": "ea837cb07a32291b2666c54b742cb062487577cf4903bfdacffe2f833c7786c1",
-   "size": 129
+   "sha256": "d78704cc40611b55eb6c91bc0bdcab4a693158b0ecf6a84447d9f90bc8a43c81",
+   "size": 128
   },
   {
    "path": "app/server.js",
@@ -35,8 +35,8 @@
   },
   {
    "path": "app/public/index.html",
-   "sha256": "8762956b8ef745fc37f77d3d636b4cf22be13ca46c8e41eea1328fb0cd3b2312",
-   "size": 62144
+   "sha256": "1037a23e87f27c270da5637aa67ebc669d68e2c028d432f9073cc32f25d0f508",
+   "size": 76372
   },
   {
    "path": "app/public/three.min.js",
@@ -44,6 +44,6 @@
    "size": 669884
   }
  ],
- "sha256": "ca3ea07fe06d1be0d11c48fe829d974d63e6be507b5f4f2594dd011b2c863c0a",
- "size": 32192216
+ "sha256": "746d6831cf269021933c3f9ef36644ff6ea2fb8bad78e570bda4aaaf24d6fc7b",
+ "size": 32161397
 }
