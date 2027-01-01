@@ -63,7 +63,7 @@ th{background:#0d1b33;color:#fff}
 </head>
 <body>
 <header>
-  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.5</span></small></div>
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.6</span></small></div>
   <div class="spacer"></div>
   <input id="clientName" placeholder="اسم العميل" style="width:150px">
   <input id="projectName" placeholder="اسم المشروع" style="width:160px">
@@ -211,8 +211,8 @@ const CATALOG=[
  ['جزيرة','عربة تحضير متحركة','🛒','cart',70,45,88,0,5400],
  ['أجهزة','سخان مياه حائطي','♨️','boiler',45,25,70,145,0],
  ['أجهزة','بوتاجاز رينج كبير ١٠٠ أحمر','🔥','rangeRed',100,65,90,0,0],
- ['ركن','ركن مشطوف سفلي','📐','chamferBase',90,60,86,0,10400],
- ['وحدات علوية','ركن مشطوف علوي','📐','chamferWall',80,35,80,150,6200],
+ ['ركن','ركن مشطوف سفلي','📐','chamferBase',90,90,86,0,10400],
+ ['وحدات علوية','ركن مشطوف علوي','📐','chamferWall',80,80,80,150,6200],
  ['وحدات علوية','ركن علوي بضلفة زجاج مائلة','🪟','cornerWallGlass',70,60,80,150,7400],
  ['تقسيم','فاصل حيطة جزئية','🧱','partition',140,12,240,0,0],
  ['أجهزة','حوض مزدوج ملون','🚰','sinkDoubleColor',100,60,86,0,9200],
@@ -224,7 +224,7 @@ const TYPES={
  acrylic:{name:'أكريليك',subs:['أكريليك لامع','أكريليك مط','أكريليك ضد البصمة'],factor:1.22},
  pvc:{name:'PVC',subs:['PVC لامع','PVC مط','PVC خشبي'],factor:0.88},
 };
-const COLORS=[['أبيض لامع','#f5f2ea'],['أبيض مط','#ece9e2'],['كريمي','#efe3cb'],['جوزي','#7a5230'],['خشب طبيعي','#b0824f'],['بلوط فاتح','#c8a878'],['كحلي','#1d3557'],['أزرق بترولي','#1f4d5a'],['أخضر مريمي','#7d8f69'],['أخضر زيتوني','#5c6b3c'],['رمادي فاتح','#b9bcc2'],['رمادي غامق','#5d6169'],['أسود مط','#26262a'],['بيج','#d9c3a3'],['كشمير','#c99a92'],['أزرق سماوي','#9fc3dd'],['عنابي','#6e2434'],['دهبي شمبين','#c8a86a']];
+const COLORS=[['أبيض لامع','#f5f2ea'],['أبيض مط','#ece9e2'],['كريمي','#ecd29a'],['جوزي','#7a5230'],['خشب طبيعي','#b0824f'],['بلوط فاتح','#c8a878'],['كحلي','#1d3557'],['أزرق بترولي','#1f4d5a'],['أخضر مريمي','#7d8f69'],['أخضر زيتوني','#5c6b3c'],['رمادي فاتح','#b9bcc2'],['رمادي غامق','#5d6169'],['أسود مط','#26262a'],['بيج','#d9c3a3'],['كشمير','#c99a92'],['أزرق سماوي','#9fc3dd'],['عنابي','#6e2434'],['دهبي شمبين','#c8a86a']];
 const COUNTERS=[['رخام أسود بعروق','#17181c'],['رخام أبيض كرارا','#e9e6df'],['جرانيت رمادي','#6d7076'],['جرانيت أسود جالاكسي','#23242a'],['كوارتز بيج','#d8c8ab'],['كوارتز أبيض','#f4f1ea'],['كوريان أبيض','#f2f0ea'],['بورسلين رمادي','#9aa0a8'],['خشب طبيعي','#9a6b3f'],['ستانلس','#b9bec7']];
 const DOORS=['مفصلي','جرار','رفع لأعلى','قابلة للطي','جرار مخفي','ثابتة','بدون مقابض (بوش)','شيش','زجاج بإطار','كلاسيك بفريم'];
 const HANDLES=['أسود مط','دهبي','فضي','روز جولد','مخفي','خشب','كريستال'];
@@ -273,8 +273,8 @@ function kitchendrawDesign(){
     // حيطة شمالية، حتة صغيرة نازلة، حيطة الحوض، حيطة شرقية مخفية فيها الباب ٨٠،
     // حيطة أمامية مقفولة كلها، وحيطة غربية طويلة. مش مستطيل ومش حرف U.
     wallPoly:[[-1.8,-2.0],[-0.2,-2.0],[-0.2,-0.85],[1.8,-0.85],[1.8,2.0],[-1.8,2.0]],
-    wallPolyHidden:[false,false,false,true,true,false],
-    kitchenType:'alumetal',subtype:'ألوميتال كلادينج',color:'#efe3cb',color2:'#efe3cb',
+    wallPolyHidden:[false,false,false,true,false,false],
+    kitchenType:'alumetal',subtype:'ألوميتال كلادينج',color:'#ecd29a',color2:'#ecd29a',
     counter:'#17181c',counterName:'رخام أسود بعروق',doorStyle:'مفصلي',handle:'أسود مط',
     pieces:[],selected:null,openAll:false,night:false,plainWalls:true,client:'',projectName:'مطبخ KitchenDraw',projectId:null};
   const P=d.pieces;
@@ -284,22 +284,20 @@ function kitchendrawDesign(){
   P.push(piece(findCat('base1'),-1.5,-1.675,90,{w:65}));
   P.push(piece(findCat('drawers3'),-1.5,-0.95,90,{w:80}));
   P.push(piece(findCat('base'),-1.5,-0.15,90,{w:80}));
-  P.push(piece(findCat('drawerDoors'),-1.5,0.65,90,{w:80}));
-  P.push(piece(findCat('fixed'),-1.5,1.225,90,{w:35}));
-  // الركن المشطوف + الضلع الجنوبي السفلي على الحيطة الأمامية المقفولة
-  P.push(piece(findCat('chamferBase'),-1.35,1.7,180,{w:90}));
+  P.push(piece(findCat('drawerDoors'),-1.5,0.675,90,{w:85}));
+  // الركن المشطوف (مربع ٩٠×٩٠ بضلفة مائلة واحدة) + الضلع الجنوبي السفلي على الحيطة الأمامية المقفولة
+  P.push(piece(findCat('chamferBase'),-1.35,1.55,0,{w:90,d:90,diag:30}));
   P.push(piece(findCat('base'),-0.5,1.7,180,{w:80}));
   P.push(piece(findCat('base1'),0.125,1.7,180,{w:45}));
   // العلوي الغربي: ركن زجاج في الشمال وبعده وحدات ملزوقة لحد الركن الجنوبي
-  P.push(piece(findCat('cornerWallGlass'),-1.45,-1.65,90,{w:70}));
-  P.push(piece(findCat('wall'),-1.625,-0.8,90,{w:80}));
+  P.push(piece(findCat('cornerWallGlass'),-1.5,-1.65,90,{w:70}));
+  P.push(piece(findCat('wall'),-1.625,-0.85,90,{w:90}));
   P.push(piece(findCat('wall'),-1.625,0,90,{w:80}));
   P.push(piece(findCat('wall'),-1.625,0.8,90,{w:80}));
-  P.push(piece(findCat('wall1'),-1.625,1.425,90,{w:45}));
-  // العلوي الجنوبي ملزوق في العلوي الغربي
-  P.push(piece(findCat('chamferWall'),-1.05,1.825,180,{w:80}));
-  P.push(piece(findCat('wall'),-0.2,1.825,180,{w:90}));
-  P.push(piece(findCat('wall1'),0.475,1.825,180,{w:45}));
+  // العلوي الجنوبي ملزوق في العلوي الغربي من الركن المشطوف
+  P.push(piece(findCat('chamferWall'),-1.4,1.6,0,{w:80,d:80,diag:45}));
+  P.push(piece(findCat('wall'),-0.325,1.825,180,{w:135}));
+  P.push(piece(findCat('wall1'),0.525,1.825,180,{w:35}));
   // الحوض على حيطة الحوض نفسها (الضلع التالت في الحيطان) ووحدات ملزوقة حواليه
   P.push(piece(findCat('base1'),0.175,-0.55,0,{w:45}));
   P.push(piece(findCat('sinkDoubleColor'),0.9,-0.55,0,{w:100}));
@@ -316,13 +314,16 @@ const canvas=$('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x10151d);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd7dee8);
 const camera=new THREE.PerspectiveCamera(46,1.6,0.1,100);
 let cam={theta:0.38,phi:1.12,r:5.7,tx:0,ty:0.85,tz:-0.3}, spin=false;
-const hemi=new THREE.HemisphereLight(0xfff4e0,0x33415c,0.95);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1d6,1.6);sun.position.set(4,6,5);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const warm=new THREE.PointLight(0xffd9a0,0.7,12);warm.position.set(0,2.7,0.6);scene.add(warm);
+const hemi=new THREE.HemisphereLight(0xfff6e6,0x9aa3ad,1.35);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d6,2.4);sun.position.set(4,7,5);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xeaf2ff,0.65);fill.position.set(-5,4,-3);scene.add(fill);
+const warm=new THREE.PointLight(0xffd9a0,0.9,12);warm.position.set(0,2.7,0.6);scene.add(warm);
 function mat(color,rough,metal){return new THREE.MeshStandardMaterial({color:new THREE.Color(color),roughness:rough==null?0.55:rough,metalness:metal||0})}
 function box(w,h,d,color,x,y,z,parent,rough,metal){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough,metal));
@@ -341,9 +342,9 @@ function buildRoom(){
   if(poly){
     // أرضية وحيطان بنفس شكل النقاط بالظبط (أضلع متعددة، مش مستطيل)
     const shape=new THREE.Shape(poly.map(pt=>new THREE.Vector2(pt[0],-pt[1])));
-    const fl=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:0.18,metalness:0.08,side:THREE.DoubleSide}));
+    const fl=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:0xe6dfcf,roughness:0.18,metalness:0.08,side:THREE.DoubleSide}));
     fl.rotation.x=-Math.PI/2;fl.position.y=0.001;fl.receiveShadow=true;roomGroup.add(fl);
-    const wallC2='#e8e2d4';
+    const wallC2='#eceee9';
     poly.forEach((pt,i)=>{
       if(S.wallPolyHidden&&S.wallPolyHidden[i])return;
       const q=poly[(i+1)%poly.length],dx=q[0]-pt[0],dz=q[1]-pt[1],len=Math.hypot(dx,dz);
@@ -352,11 +353,11 @@ function buildRoom(){
       seg.rotation.y=-Math.atan2(dz,dx);
     });
   }
-  const floor=poly?null:box(W+0.7,0.05,D+0.7,'#d8d2c4',off/2,-0.025,0,roomGroup,0.25);
-  if(floor)floor.material=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:0.18,metalness:0.08});
+  const floor=poly?null:box(W+0.7,0.05,D+0.7,'#e6dfcf',off/2,-0.025,0,roomGroup,0.25);
+  if(floor)floor.material=new THREE.MeshStandardMaterial({color:0xe6dfcf,roughness:0.18,metalness:0.08});
   if(!poly)for(let i=-3;i<=3;i++){box(W+0.7,0.006,0.012,'#b9b2a2',off/2,0.004,i*(D/6),roomGroup,0.4);box(0.012,0.006,D+0.7,'#b9b2a2',i*(W/6)+off/2,0.004,0,roomGroup,0.4)}
   if(!S.plainWalls)box(2.4,0.012,1.1,'#3a3f4a',0,0.008,0.75,roomGroup,0.9); // سجادة
-  const wallC='#e8e2d4';
+  const wallC='#eceee9';
   if(!poly&&!S.hidden.N)box(W,H,0.12,wallC,off/2,H/2,-D/2-0.06,roomGroup,0.9);
   if(!poly&&!S.hidden.S)box(W,H,0.12,wallC,-off/2,H/2,D/2+0.06,roomGroup,0.9);
   if(!poly&&!S.hidden.E){const e=box(0.12,H,D,wallC,W/2+0.06,H/2,0,roomGroup,0.9);e.rotation.y=Math.atan2(off,D)}
@@ -367,21 +368,27 @@ function buildRoom(){
     box(0.03,0.62,D-0.4,S.counter,W/2-0.02,1.2,0,roomGroup,0.22,0.1);
     for(let i=0;i<7;i++){const v=box(0.015,0.6,0.005,'#cfd4da',-W/2+0.5+i*(W-1)/6,1.2,-D/2+0.04,roomGroup,0.3);v.rotation.z=0.5}
   }
-  // فتحات: شباك وباب
+  // فتحات: شباك وباب على أي حيطة
   S.openings.forEach(o=>{
-    if(o.type==='شباك'&&o.wall==='N'&&!S.hidden.N){
-      const x=-W/2+o.pos/100,w=o.w/100;
-      box(w,1.15,0.05,'#bfe3f2',x,1.75,-D/2+0.01,roomGroup,0.1,0.2);
-      box(w+0.08,0.06,0.09,'#ffffff',x,2.35,-D/2+0.03,roomGroup);box(w+0.08,0.06,0.09,'#ffffff',x,1.15,-D/2+0.03,roomGroup);
-      box(0.05,1.2,0.09,'#ffffff',x-w/2,1.75,-D/2+0.03,roomGroup);box(0.05,1.2,0.09,'#ffffff',x+w/2,1.75,-D/2+0.03,roomGroup);
-      box(0.04,1.15,0.06,'#ffffff',x,1.75,-D/2+0.03,roomGroup);
-      for(let i=0;i<5;i++)box(w-0.06,0.035,0.02,'#f4f1e8',x,2.22-i*0.11,-D/2+0.07,roomGroup,0.8);
-      cyl(0.09,0.07,0.14,'#8a5a35',x-w/2+0.18,1.22,-D/2+0.12,roomGroup);
-      const plant=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10),mat('#4d7c4d',0.9));plant.position.set(x-w/2+0.18,1.42,-D/2+0.12);roomGroup.add(plant);
-    }
-    if(o.type==='باب'&&o.wall==='S'&&!S.hidden.S){
-      const x=-W/2+o.pos/100;box(o.w/100,2.1,0.06,'#6b4a2f',x,1.05,D/2-0.01,roomGroup,0.6);
-      cyl(0.025,0.025,0.05,'#c9a24b',x+o.w/200-0.09,1.05,D/2-0.07,roomGroup).rotation.x=Math.PI/2;
+    if(S.hidden[o.wall]&&!poly)return;
+    const g=new THREE.Group();
+    if(o.wall==='N'){g.position.set(-W/2+o.pos/100,0,-D/2+0.01)}
+    else if(o.wall==='S'){g.position.set(-W/2+o.pos/100,0,D/2-0.01);g.rotation.y=Math.PI}
+    else if(o.wall==='E'){g.position.set(W/2-0.01,0,-D/2+o.pos/100);g.rotation.y=-Math.PI/2}
+    else{g.position.set(-W/2+0.01,0,-D/2+o.pos/100);g.rotation.y=Math.PI/2}
+    roomGroup.add(g);
+    const w=o.w/100;
+    if(o.type==='شباك'){
+      box(w,1.15,0.05,'#bfe3f2',0,1.75,0,g,0.1,0.2);
+      box(w+0.08,0.06,0.09,'#ffffff',0,2.35,0.02,g);box(w+0.08,0.06,0.09,'#ffffff',0,1.15,0.02,g);
+      box(0.05,1.2,0.09,'#ffffff',-w/2,1.75,0.02,g);box(0.05,1.2,0.09,'#ffffff',w/2,1.75,0.02,g);
+      box(0.04,1.15,0.06,'#ffffff',0,1.75,0.02,g);
+      for(let i=0;i<5;i++)box(w-0.06,0.035,0.02,'#f4f1e8',0,2.22-i*0.11,0.06,g,0.8);
+    }else if(o.type==='باب'){
+      box(w,2.1,0.06,'#6b4a2f',0,1.05,0,g,0.6);
+      box(w-0.16,0.85,0.02,'#7d5736',0,1.55,0.04,g,0.6);
+      box(w-0.16,0.7,0.02,'#7d5736',0,0.55,0.04,g,0.6);
+      cyl(0.025,0.025,0.05,'#c9a24b',w/2-0.09,1.05,0.06,g).rotation.x=Math.PI/2;
     }
   });
   S.columns.forEach(c=>{const x=c.wall==='E'?W/2-0.15:-W/2+0.15;box(0.3,H,0.3,'#ddd5c2',x,H/2,-D/2+c.pos/100,roomGroup,0.9)});
@@ -393,8 +400,8 @@ function buildRoom(){
     const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10),new THREE.MeshBasicMaterial({color:S.night?0xffd98a:0xfff3cf}));
     bulb.position.set(x,2.26,0.55);roomGroup.add(bulb);
   });
-  hemi.intensity=S.night?0.35:0.95;sun.intensity=S.night?0.25:1.6;warm.intensity=S.night?1.5:0.7;
-  scene.background=new THREE.Color(S.night?0x0a0f1a:0x141b26);
+  hemi.intensity=S.night?0.4:1.35;sun.intensity=S.night?0.3:2.4;fill.intensity=S.night?0.15:0.65;warm.intensity=S.night?1.5:0.9;
+  scene.background=new THREE.Color(S.night?0x0a0f1a:0xd7dee8);
 }
 function handle(parent,x,y,z,len){
   const c=S.handle==='دهبي'?'#c9a24b':S.handle==='فضي'?'#c0c6ce':S.handle==='روز جولد'?'#d9a08c':S.handle==='كريستال'?'#dfeef5':S.handle==='خشب'?'#8a5a35':'#1c1c20';
@@ -433,7 +440,7 @@ function buildPiece(p){
   const bodyC=(p.kind.startsWith('tall')||p.kind==='coffee')?wood:color;
   const steel='#b9bec7',dark='#26262a';
   function carcass(c){box(w,h,d,c||bodyC,0,0,0,g,0.5);box(w-0.03,0.09,d-0.08,'#3a3a3e',0,-h/2+0.045,-0.02,g,0.8)}
-  function counter(){box(w+0.03,0.04,d+0.03,S.counter,0,h/2+0.02,0,g,0.2,0.1)}
+  function counter(){box(w+0.004,0.04,d+0.035,S.counter,0,h/2+0.02,0.012,g,0.2,0.1)}
   switch(p.kind){
     case 'base': case 'cornerDoors': case 'tall': case 'tallClassic': case 'tallShish': case 'coffee': {
       carcass();interior(g,w,h,d);
@@ -892,28 +899,25 @@ function buildPiece(p){
         handle(g,x,0.14,d/2+0.055,0.36)});
       box(w-0.08,0.09,0.02,'#3a3a3e',0,-h/2+0.045,d/2+0.01,g,0.8);break}
     case 'chamferBase': case 'chamferWall': {
-      const cut=Math.min(0.34,w*0.38);
-      const shape=new THREE.Shape();
-      shape.moveTo(-w/2,-d/2);shape.lineTo(w/2,-d/2);shape.lineTo(w/2,d/2-cut);
-      shape.lineTo(w/2-cut,d/2);shape.lineTo(-w/2+cut,d/2);shape.lineTo(-w/2,d/2-cut);shape.closePath();
-      const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});
-      const body=new THREE.Mesh(geo,mat(color,0.42));
+      // ركن حقيقي: مربع كامل في ركن الحيطتين وضلفة مائلة واحدة بتوصل وش الضلعين
+      const cut=(p.diag||Math.round(p.w*0.38))/100;
+      function pentShape(ww,dd,cc){
+        const sh=new THREE.Shape();
+        sh.moveTo(-ww/2,-dd/2);sh.lineTo(ww/2-cc,-dd/2);sh.lineTo(ww/2,-dd/2+cc);
+        sh.lineTo(ww/2,dd/2);sh.lineTo(-ww/2,dd/2);sh.closePath();return sh;
+      }
+      const body=new THREE.Mesh(new THREE.ExtrudeGeometry(pentShape(w,d,cut),{depth:h,bevelEnabled:false}),mat(color,0.42));
       body.rotation.x=Math.PI/2;body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
-      interior(g,w-cut,h,d-0.05);
-      doorPanel(g,w-2*cut,h-0.08,0,0,d/2+0.005,color,true);
-      [-1,1].forEach(s=>{
-        const diag=box(cut*1.42,h-0.08,0.02,color,s*(w/2-cut/2),0,d/2-cut/2+0.005,g,0.32);
-        diag.rotation.y=s*Math.PI/4});
+      // الضلفة المائلة على وش الركن بالظبط
+      const diagLen=Math.hypot(cut,cut);
+      const diag=box(diagLen-0.012,h-0.07,0.02,color,w/2-cut/2+0.008,0,-d/2+cut/2-0.008,g,0.34);
+      diag.rotation.y=-Math.PI/4;
+      handle(g,w/2-cut+0.07,h/2-0.12,-d/2+0.02,0.13);
       if(p.kind==='chamferBase'){
-        const cshape=new THREE.Shape();
-        const cw=w+0.04,cd=d+0.04,cc=cut+0.02;
-        cshape.moveTo(-cw/2,-cd/2);cshape.lineTo(cw/2,-cd/2);cshape.lineTo(cw/2,cd/2-cc);
-        cshape.lineTo(cw/2-cc,cd/2);cshape.lineTo(-cw/2+cc,cd/2);cshape.lineTo(-cw/2,cd/2-cc);cshape.closePath();
-        const cgeo=new THREE.ExtrudeGeometry(cshape,{depth:0.04,bevelEnabled:false});
-        const top=new THREE.Mesh(cgeo,mat(S.counter,0.2,0.1));
-        top.rotation.x=Math.PI/2;top.position.y=h/2+0.04;top.castShadow=true;g.add(top);
-        box(w-0.08,0.09,d-0.1,'#3a3a3e',0,-h/2+0.045,-0.02,g,0.8);
-      }else box(w-0.05,0.02,0.03,'#ffd98a',0,-h/2-0.01,d/2-0.05,g,0.3);
+        const top=new THREE.Mesh(new THREE.ExtrudeGeometry(pentShape(w+0.03,d+0.03,cut+0.015),{depth:0.04,bevelEnabled:false}),mat(S.counter,0.2,0.1));
+        top.rotation.x=Math.PI/2;top.position.y=h/2+0.04;top.castShadow=true;top.receiveShadow=true;g.add(top);
+        box(w-0.1,0.09,d-0.1,'#3a3a3e',-0.02,-h/2+0.045,0.02,g,0.8);
+      }else box(w-0.05,0.02,0.03,'#ffd98a',0,-h/2-0.01,-d/2+0.05,g,0.3);
       break}
     case 'cornerWallGlass': {
       box(w,h,0.03,color,0,0,-d/2+0.015,g,0.5);
@@ -1061,10 +1065,265 @@ function bindPlan(){
   });
 }
 function numRow(label,val,fn,min,max){return '<div class="row"><label>'+label+'</label><input type="number" value="'+val+'" min="'+(min||0)+'" max="'+(max||900)+'" onchange="'+fn+'(this.value)"></div>'}
+// ===== ميزة الكروكي الورقي وتصوير الحيطان =====
+const CAP_SIDES=[['back','الحيطة الخلفية'],['right','الحيطة اليمين'],['front','الحيطة الأمامية'],['left','الحيطة الشمال']];
+function defaultCapture(){
+  const side=(len,extra)=>Object.assign({len:len,empty:false,upper:true,sinkPos:0,stovePos:0,fridgePos:0,windowPos:0,windowW:120,doorPos:0,doorW:80,columnPos:0,columnW:30,recessPos:0,recessW:100,recessDepth:0},extra||{});
+  return {mode:'sketch',images:{},midColumn:{on:false,x:180,z:150,w:40},
+    sides:{back:side(360,{sinkPos:150,stovePos:270}),right:side(300,{windowPos:150}),front:side(360,{doorPos:300,empty:true,upper:false}),left:side(300,{fridgePos:60})},
+    report:''};
+}
+function cap(){if(!S.capture)S.capture=defaultCapture();return S.capture}
+function setCapMode(m){cap().mode=m;renderSide()}
+function setCap(side,field,el){
+  const c=cap().sides[side];
+  c[field]=(el.type==='checkbox')?el.checked:(Number(el.value)||0);
+  renderSide();
+}
+function capImage(key,input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const img=new Image();
+  img.onload=()=>{
+    const sc=Math.min(1,900/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    cap().images[key]=cv.toDataURL('image/jpeg',0.72);
+    URL.revokeObjectURL(img.src);renderSide();toast('اترفعت الصورة');
+  };
+  img.src=URL.createObjectURL(f);
+}
+function capUpload(key,label){
+  const im=cap().images[key];
+  return '<div class="row"><label style="flex:1">'+label+(im?' ✅':'')+'</label><input type="file" accept="image/*" capture="environment" onchange="capImage(\''+key+'\',this)"></div>'+
+    (im?'<img src="'+im+'" style="width:100%;border-radius:8px;margin:4px 0">':'');
+}
+function capNum(side,field,label){
+  return '<div class="row"><label style="flex:1">'+label+'</label><input type="number" style="width:80px" value="'+cap().sides[side][field]+'" onchange="setCap(\''+side+'\',\''+field+'\',this)"></div>';
+}
+function capCheck(side,field,label){
+  return '<label class="row" style="gap:6px"><input type="checkbox" '+(cap().sides[side][field]?'checked':'')+' onchange="setCap(\''+side+'\',\''+field+'\',this)"> '+label+'</label>';
+}
+function captureHTML(){
+  const c=cap();let h='<h3>📐 ارفع كروكي أو صوّر الحيطان</h3>';
+  h+='<div class="chips"><button class="'+(c.mode==='sketch'?'on':'')+'" onclick="setCapMode(\'sketch\')">كروكي على ورقة</button><button class="'+(c.mode==='walls'?'on':'')+'" onclick="setCapMode(\'walls\')">تصوير حيطة حيطة</button></div>';
+  if(c.mode==='sketch'){
+    h+='<p class="small">صوّر الكروكي المرسوم على الورقة: صورة للسفلي وصورة للعلوي، واكتب على الكروكي الأطوال وهنا حوض وهنا عمود والدخلات. بعد الرفع أكّد المعلومات المكتوبة تحت كل حيطة ودوس نفّذ، والبرنامج يرسمه على طول من غير تقسيم يدوي.</p>';
+    h+=capUpload('lower','صورة كروكي السفلي');
+    h+=capUpload('upper','صورة كروكي العلوي');
+  }else{
+    h+='<p class="small">صوّر المطبخ الحقيقي حيطة حيطة: الأمامي والشمال واليمين (والخلفي لو موجود)، وأكّد تحت كل حيطة طولها وفتحة الشباك والباب ومكانهم، وعلّم على الحيطة اللي مش هيبقى عليها حاجة، وأي دخلة أو حتة صغيرة شبه U.</p>';
+    h+=capUpload('front','صورة الحيطة الأمامية');
+    h+=capUpload('left','صورة الحيطة الشمال');
+    h+=capUpload('right','صورة الحيطة اليمين');
+    h+=capUpload('back','صورة الحيطة الخلفية (اختياري)');
+  }
+  CAP_SIDES.forEach(([key,label])=>{
+    const s=c.sides[key];
+    h+='<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">'+label+' — '+s.len+' سم'+(s.empty?' (فاضية)':'')+'</summary>';
+    h+=capNum(key,'len','طول الحيطة (سم)');
+    h+=capCheck(key,'empty','حيطة فاضية — مش هيبقى عليها حاجة');
+    h+=capCheck(key,'upper','وحدات علوية على الحيطة دي');
+    h+=capNum(key,'sinkPos','مكان الحوض من أول الحيطة (سم، ٠ = مفيش)');
+    h+=capNum(key,'stovePos','مكان البوتاجاز (سم، ٠ = مفيش)');
+    h+=capNum(key,'fridgePos','مكان التلاجة (سم، ٠ = مفيش)');
+    h+=capNum(key,'windowPos','مكان الشباك (سم، ٠ = مفيش)');
+    h+=capNum(key,'windowW','عرض الشباك (سم)');
+    h+=capNum(key,'doorPos','مكان الباب (سم، ٠ = مفيش)');
+    h+=capNum(key,'doorW','عرض الباب (سم)');
+    h+=capNum(key,'columnPos','مكان العمود (سم، ٠ = مفيش)');
+    h+=capNum(key,'columnW','عرض العمود (سم)');
+    h+=capNum(key,'recessPos','مكان الدخلة / الحتة الشبه U (سم، ٠ = مفيش)');
+    h+=capNum(key,'recessW','عرض الدخلة (سم)');
+    h+=capNum(key,'recessDepth','عمق الدخلة لجوه (سم)');
+    h+='</details>';
+  });
+  h+='<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">عمود في النص / شطرة</summary>';
+  h+='<label class="row" style="gap:6px"><input type="checkbox" '+(c.midColumn.on?'checked':'')+' onchange="cap().midColumn.on=this.checked;renderSide()"> في عمود في نص المطبخ</label>';
+  h+='<div class="row"><label style="flex:1">بعده عن الحيطة الشمال (سم)</label><input type="number" style="width:80px" value="'+c.midColumn.x+'" onchange="cap().midColumn.x=Number(this.value)||0"></div>';
+  h+='<div class="row"><label style="flex:1">بعده عن الحيطة الخلفية (سم)</label><input type="number" style="width:80px" value="'+c.midColumn.z+'" onchange="cap().midColumn.z=Number(this.value)||0"></div>';
+  h+='<div class="row"><label style="flex:1">عرض العمود (سم)</label><input type="number" style="width:80px" value="'+c.midColumn.w+'" onchange="cap().midColumn.w=Number(this.value)||40"></div>';
+  h+='<div class="small">الشطرة أو الدخلة الصغيرة شبه U بتتكتب تحت حيطة كل ضلع: مكانها وعرضها وعمقها، والبرنامج يرسم الحيطة بيها ويبعد الوحدات عنها.</div></details>';
+  if(c.report)h+='<div class="small" style="white-space:pre-line">'+esc(c.report)+'</div>';
+  h+='<button class="gold" style="width:100%;padding:13px;font-size:16px" onclick="executeCapture()">▶ نفّذ وارسم المطبخ على طول</button>';
+  return h;
+}
+function capValidate(){
+  const c=cap(),errs=[];
+  if(c.mode==='sketch'){if(!c.images.lower)errs.push('ارفع صورة كروكي السفلي');if(!c.images.upper)errs.push('ارفع صورة كروكي العلوي')}
+  else{['front','left','right'].forEach(k=>{if(!c.images[k])errs.push('صوّر '+CAP_SIDES.find(s=>s[0]===k)[1])})}
+  CAP_SIDES.forEach(([key,label])=>{
+    const s=c.sides[key];
+    if(s.len<150)errs.push(label+': الطول لازم ١٥٠ سم على الأقل');
+    [['sinkPos','الحوض',100],['stovePos','البوتاجاز',90],['fridgePos','التلاجة',80],['windowPos','الشباك',s.windowW],['doorPos','الباب',s.doorW],['columnPos','العمود',s.columnW]].forEach(([f,n,w])=>{
+      if(s[f]>0&&(s[f]-w/2<0||s[f]+w/2>s.len))errs.push(label+': '+n+' بره طول الحيطة');
+    });
+    if(s.recessDepth>0&&(s.recessPos-s.recessW/2<0||s.recessPos+s.recessW/2>s.len))errs.push(label+': الدخلة بره طول الحيطة');
+  });
+  if(Math.abs(c.sides.back.len-c.sides.front.len)>5)errs.push('طول الخلفية والأمامية مختلف — راجع الأطوال المكتوبة');
+  if(Math.abs(c.sides.left.len-c.sides.right.len)>5)errs.push('طول الشمال واليمين مختلف — راجع الأطوال المكتوبة');
+  return errs;
+}
+function capPlace(side,posCm,depthCm,W,D,inward){inward=(inward||0)/100;
+  if(side==='back')return{x:-W/2+posCm/100,z:-D/2-inward+depthCm/200,rot:0};
+  if(side==='right')return{x:W/2+inward-depthCm/200,z:-D/2+posCm/100,rot:-90};
+  if(side==='front')return{x:W/2-posCm/100,z:D/2+inward-depthCm/200,rot:180};
+  return{x:-W/2-inward+depthCm/200,z:D/2-posCm/100,rot:90};
+}
+function capFill(P,side,a,b,upper,W,D,skip){
+  // يملأ الفراغ بوحدات ملزوقة بالظبط: نهاية كل قطعة = بداية اللي بعدها
+  let cur=a;
+  const widths=[80,60,45,30];
+  while(b-cur>=15){
+    let w=widths.find(x=>x<=b-cur+0.01)||Math.round(b-cur);
+    if(b-cur-w>0&&b-cur-w<15)w=Math.round(b-cur);
+    const center=cur+w/2;
+    if(!(skip&&skip(center))){
+      const kind=upper?(w<=45?'wall1':'wall'):(w<=45?'base1':(Math.round(cur)%160<80?'drawers3':'base'));
+      const at=capPlace(side,center,upper?35:60,W,D);
+      P.push(piece(findCat(kind),at.x,at.z,at.rot,{w:w}));
+    }
+    cur+=w;
+  }
+}
+function executeCapture(){
+  const c=cap(),errs=capValidate();
+  if(errs.length){c.report='⚠ لسه ناقص:\n• '+errs.join('\n• ');renderSide();toast('راجع المعلومات الناقصة');return false}
+  snapshot();
+  const W=Math.max(c.sides.back.len,c.sides.front.len)/100;
+  const D=Math.max(c.sides.left.len,c.sides.right.len)/100;
+  uid=1;
+  const keep={kitchenType:S.kitchenType,subtype:S.subtype,color:S.color,color2:S.color2,counter:S.counter,counterName:S.counterName,doorStyle:S.doorStyle,handle:S.handle,client:S.client,projectName:S.projectName,projectId:S.projectId,capture:c};
+  // حيطان بنقاط مع دخلة (حتة شبه U) في أي حيطة
+  const poly=[[-W/2,-D/2]];
+  const seg=(from,to,side,dir)=>{
+    const s=c.sides[side];
+    if(s.recessDepth>0){
+      const a=s.recessPos-s.recessW/2,b=s.recessPos+s.recessW/2,dep=s.recessDepth/100;
+      const at=(pos,inward)=>{
+        if(side==='back')return[-W/2+pos/100,-D/2+(inward?dep:0)];
+        if(side==='right')return[W/2-(inward?dep:0),-D/2+pos/100];
+        if(side==='front')return[W/2-pos/100,D/2-(inward?dep:0)];
+        return[-W/2+(inward?dep:0),D/2-pos/100];
+      };
+      poly.push(at(a,false),at(a,true),at(b,true),at(b,false));
+    }
+    poly.push(to);
+  };
+  seg(null,[W/2,-D/2],'back');seg(null,[W/2,D/2],'right');seg(null,[-W/2,D/2],'front');seg(null,[-W/2,-D/2],'left');
+  poly.pop(); // آخر نقطة هي أول نقطة
+  S=Object.assign({step:5,walls:{N:Math.round(W*100),E:Math.round(D*100),S:Math.round(W*100),W:Math.round(D*100)},cornerOffset:0,
+    openings:[],columns:[],cuts:[],hidden:{N:false,E:false,S:false,W:false},utils:{plumbing:true,electric:true,gas:true},
+    wallPoly:poly,wallPolyHidden:poly.map(()=>false),pieces:[],selected:null,openAll:false,night:false,plainWalls:true},keep);
+  const P=S.pieces,wallOf={back:'N',right:'E',front:'S',left:'W'};
+  const order=['back','right','front','left'];
+  order.forEach((side,idx)=>{
+    const s=c.sides[side],len=s.len;
+    if(s.windowPos>0)S.openings.push({type:'شباك',wall:wallOf[side],pos:Math.round(side==='front'||side==='left'?len-s.windowPos:s.windowPos),w:s.windowW});
+    if(s.doorPos>0)S.openings.push({type:'باب',wall:wallOf[side],pos:Math.round(side==='front'||side==='left'?len-s.doorPos:s.doorPos),w:s.doorW});
+    if(s.columnPos>0){
+      const at=capPlace(side,s.columnPos,30,W,D);
+      P.push(piece(findCat('partition'),at.x,at.z,at.rot,{w:s.columnW,d:30,h:280,name:'عمود'}));
+      S.columns.push({wall:wallOf[side],pos:Math.round(s.columnPos),w:s.columnW});
+    }
+    if(s.empty)return;
+    // تقصير أول الضلع ٦٠ سم لو الضلع اللي قبله عليه وحدات، عشان الأركان ما تخبطش
+    const prev=c.sides[order[(idx+3)%4]];
+    const a=(!prev.empty)?60:0,b=len;
+    const obstacles=[];
+    if(s.doorPos>0)obstacles.push([s.doorPos-s.doorW/2,s.doorPos+s.doorW/2]);
+    if(s.columnPos>0)obstacles.push([s.columnPos-s.columnW/2,s.columnPos+s.columnW/2]);
+    if(s.recessDepth>0)obstacles.push([s.recessPos-s.recessW/2,s.recessPos+s.recessW/2]);
+    const specials=[];
+    if(s.sinkPos>0)specials.push(['sink',s.sinkPos,100]);
+    if(s.stovePos>0)specials.push(['stove',s.stovePos,90]);
+    if(s.fridgePos>0)specials.push(['fridge',s.fridgePos,80]);
+    specials.forEach(([kind,pos,w])=>{
+      const inRecess=(s.recessDepth>0&&Math.abs(pos-s.recessPos)<s.recessW/2)?s.recessDepth:0;
+      const at=capPlace(side,pos,kind==='fridge'?70:60,W,D,inRecess);
+      P.push(piece(findCat(kind),at.x,at.z,at.rot,{w:w}));
+      obstacles.push([pos-w/2,pos+w/2]);
+      if(kind==='stove'){const hAt=capPlace(side,pos,50,W,D);P.push(piece(findCat('hood'),hAt.x,hAt.z,hAt.rot,{w:90}))}
+    });
+    obstacles.sort((x,y)=>x[0]-y[0]);
+    let cur=a;
+    obstacles.forEach(([oa,ob])=>{
+      if(oa>cur)capFill(P,side,cur,Math.min(oa,b),false,W,D);
+      cur=Math.max(cur,ob);
+    });
+    if(cur<b)capFill(P,side,cur,b,false,W,D);
+    if(s.upper){
+      const upObs=obstacles.slice();
+      if(s.windowPos>0)upObs.push([s.windowPos-s.windowW/2,s.windowPos+s.windowW/2]);
+      if(s.stovePos>0)upObs.push([s.stovePos-45,s.stovePos+45]);
+      if(s.fridgePos>0)upObs.push([s.fridgePos-40,s.fridgePos+40]);
+      upObs.sort((x,y)=>x[0]-y[0]);
+      let ucur=a;
+      upObs.forEach(([oa,ob])=>{
+        if(oa>ucur)capFill(P,side,ucur,Math.min(oa,b),true,W,D);
+        ucur=Math.max(ucur,ob);
+      });
+      if(ucur<b)capFill(P,side,ucur,b,true,W,D);
+    }
+  });
+  if(c.midColumn&&c.midColumn.on){
+    P.push(piece(findCat('partition'),-W/2+c.midColumn.x/100,-D/2+c.midColumn.z/100,0,{w:c.midColumn.w,d:c.midColumn.w,h:280,name:'عمود في النص'}));
+  }
+  const recessCount=order.filter(k=>c.sides[k].recessDepth>0).length;
+  c.report='✅ اتنفذ: '+P.length+' قطعة على '+order.filter(k=>!c.sides[k].empty).length+' حيطان'+(recessCount?'، ودخلة شبه U في '+recessCount+' حيطة':'')+'، والحيطان مرسومة بشكلها الحقيقي.';
+  S.capture=c;
+  renderAll();toast('اتنفذ واترسم المطبخ — '+P.length+' قطعة');
+  return true;
+}
+// تجارب جاهزة للاختبار: ?captureTest=1|2|3
+function captureTest(n){
+  const c=defaultCapture();
+  c.images={lower:'x',upper:'x',front:'x',left:'x',right:'x',back:'x'};
+  if(n===1){ // كروكي زي مطبخ أحمد: دخلة في الخلفية، حوض يمين، باب أمامي، حيطة أمامية فاضية
+    c.mode='sketch';
+    c.sides.back=Object.assign(c.sides.back,{len:360,sinkPos:0,stovePos:110,recessPos:290,recessW:100,recessDepth:60});
+    c.sides.right=Object.assign(c.sides.right,{len:400,sinkPos:120,windowPos:0});
+    c.sides.front=Object.assign(c.sides.front,{len:360,doorPos:60,empty:true,upper:false});
+    c.sides.left=Object.assign(c.sides.left,{len:400,fridgePos:0});
+  }else if(n===2){ // تصوير حيطان: شباك خلفي، عمود يمين، باب شمال، أمامية فاضية
+    c.mode='walls';
+    c.sides.back=Object.assign(c.sides.back,{len:420,sinkPos:210,stovePos:330,windowPos:210,windowW:140});
+    c.sides.right=Object.assign(c.sides.right,{len:320,columnPos:160,columnW:30});
+    c.sides.front=Object.assign(c.sides.front,{len:420,empty:true,upper:false});
+    c.sides.left=Object.assign(c.sides.left,{len:320,doorPos:60,fridgePos:220});
+  }else{ // دخلة شمال وحتة صغيرة، حوض أمامي
+    c.mode='sketch';
+    c.sides.back=Object.assign(c.sides.back,{len:300,sinkPos:0,stovePos:150});
+    c.sides.right=Object.assign(c.sides.right,{len:360,windowPos:180});
+    c.sides.front=Object.assign(c.sides.front,{len:300,empty:false,upper:true,sinkPos:150,doorPos:0});
+    c.sides.left=Object.assign(c.sides.left,{len:360,recessPos:180,recessW:120,recessDepth:70,fridgePos:300});
+  }
+  if(n===4){ // عمود في النص + عمود على حيطة + شطرة صغيرة + شباك فوق الحوض
+    c.mode='walls';c.midColumn={on:true,x:210,z:170,w:40};
+    c.sides.back=Object.assign(c.sides.back,{len:420,sinkPos:180,stovePos:320,windowPos:180,windowW:130});
+    c.sides.right=Object.assign(c.sides.right,{len:340,columnPos:170,columnW:35,recessPos:260,recessW:80,recessDepth:25});
+    c.sides.front=Object.assign(c.sides.front,{len:420,doorPos:60,empty:true,upper:false});
+    c.sides.left=Object.assign(c.sides.left,{len:340,fridgePos:70});
+  }else if(n===5){ // مطبخ ضيق، حيطتين فاضيين، باب في الركن
+    c.mode='sketch';
+    c.sides.back=Object.assign(c.sides.back,{len:240,sinkPos:80,stovePos:180});
+    c.sides.right=Object.assign(c.sides.right,{len:260,empty:true,upper:false,windowPos:130});
+    c.sides.front=Object.assign(c.sides.front,{len:240,doorPos:45,empty:true,upper:false});
+    c.sides.left=Object.assign(c.sides.left,{len:260,fridgePos:60});
+  }else if(n===6){ // مطبخ كبير: بوتاجاز في دخلة، عمودين، تلاجة ركن
+    c.mode='walls';
+    c.sides.back=Object.assign(c.sides.back,{len:520,sinkPos:150,stovePos:390,windowPos:150,windowW:150,recessPos:390,recessW:140,recessDepth:55,columnPos:260,columnW:30});
+    c.sides.right=Object.assign(c.sides.right,{len:420,columnPos:210,columnW:30});
+    c.sides.front=Object.assign(c.sides.front,{len:520,doorPos:70,empty:false,upper:false});
+    c.sides.left=Object.assign(c.sides.left,{len:420,fridgePos:360});
+  }
+  S.capture=c;S.step=1;
+  return executeCapture();
+}
+
 function renderSide(){
   const el=$('sidePanel');let h='';
   if(S.step===1){
-    h='<h3>تقسيم المطبخ</h3>'+planSVG()+'<div class="small">اسحب الأركان الدهبي لو المطبخ مش مربع</div>';
+    h=captureHTML()+'<h3>تقسيم المطبخ</h3>'+planSVG()+'<div class="small">اسحب الأركان الدهبي لو المطبخ مش مربع</div>';
     h+=numRow('طول الحيطة الشمالية (سم)',S.walls.N,"setWall('N')",200,900);
     h+=numRow('طول الحيطة الشرقية (سم)',S.walls.E,"setWall('E')",200,900);
     h+=numRow('طول الحيطة الجنوبية (سم)',S.walls.S,"setWall('S')",200,900);
@@ -1329,6 +1588,7 @@ resize();renderAll();animate();
 // فتح مباشر من رابط: ?example=1&theta=..&phi=..&r=..&hide=3,4 (أضلع حيطان مخفية)
 try{const q=new URLSearchParams(location.search);
   if(q.get('example')){S=kitchendrawDesign();if(q.get('hide')!==null)S.wallPolyHidden=S.wallPoly.map((_,i)=>q.get('hide').split(',').includes(String(i)));renderAll()}
+  if(q.get('captureTest'))captureTest(Number(q.get('captureTest')));
   ['theta','phi','r','tx','ty','tz'].forEach(k=>{if(q.get(k)!==null)cam[k]=Number(q.get(k))});
 }catch(e){}
 setTimeout(resize,300);
