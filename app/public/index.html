@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b33">
+<meta name="mobile-web-app-capable" content="yes">
 <title>تصميم المطابخ — خطط. صمم. نفذ باحترافية</title>
 <style>
 :root{--navy:#0d1b33;--navy2:#13294d;--gold:#c9a24b;--gold2:#e6c87a;--ink:#eef2f8;--muted:#9fb0c9;--card:#16294a;--line:#2a4066;--ok:#3ecf8e;--bad:#ff6b6b}
@@ -58,19 +60,53 @@ th{background:#0d1b33;color:#fff}
 #plan{width:100%;background:#0a1830;border:1px solid var(--line);border-radius:10px}
 .small{font-size:12px;color:var(--muted)}
 @media(max-width:1050px){main{grid-template-columns:1fr}#gl{height:430px}#stage{min-height:430px}}
+#mobileBar{display:none}
+@media(max-width:760px){
+ body{padding-bottom:74px}
+ header{gap:6px;padding:8px 10px}
+ #updateBtn,#undoBtn,#redoBtn{display:none}
+ .logo small{display:none!important}
+ .logo{font-size:19px;width:100%}.logo small{display:inline;margin-right:8px}
+ header input{flex:1 1 42%;min-width:0;font-size:16px;padding:9px}
+ header button{padding:9px 10px;font-size:13px;flex:1 1 auto}
+ #steps{flex-wrap:nowrap;overflow-x:auto;padding:8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+ #steps button{min-width:118px;padding:13px 6px;scroll-snap-align:start}
+ main{display:flex;flex-direction:column;padding:0 8px 10px;gap:9px}
+ #stage{order:-1;min-height:0;width:100%}
+ #gl{height:54vh;min-height:340px}
+ #hint{font-size:11px;top:7px;right:7px}
+ #stageBar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #stageBar button{white-space:nowrap;padding:11px 13px}
+ .panel{width:100%;padding:12px}
+ button{min-height:44px}
+ input,select{font-size:16px;padding:10px}
+ .row input[type=number]{width:96px}
+ .sw{width:46px;height:46px}
+ #catTabs{overflow-x:auto;flex-wrap:nowrap;padding:2px 8px}
+ #catTabs button{white-space:nowrap}
+ #catalog{padding:8px}
+ .cat{min-width:112px}
+ .modal{padding:8px}.sheet{padding:16px;max-height:94vh}
+ #mobileBar{display:flex;position:fixed;bottom:0;right:0;left:0;z-index:60;background:rgba(10,21,38,.97);border-top:2px solid var(--gold);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:5px}
+ #mobileBar button{flex:1;padding:9px 2px;font-size:13px;font-weight:700;border-radius:11px}
+ #mobileBar button.gold{color:#231a05}
+}
 @media print{body>*{display:none}.modal.open{display:block;position:static;background:#fff}.sheet{max-height:none;box-shadow:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.6</span></small></div>
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.7</span></small></div>
   <div class="spacer"></div>
   <input id="clientName" placeholder="اسم العميل" style="width:150px">
   <input id="projectName" placeholder="اسم المشروع" style="width:160px">
   <button onclick="saveProject()">💾 حفظ المشروع</button>
   <button onclick="openProjects()">📂 مشاريعي</button>
-  <button onclick="undo()">↩ تراجع</button>
-  <button onclick="redo()">↪ إعادة</button>
+  <button onclick="shareProject()">📤 مشاركة المشروع</button>
+  <label style="display:inline-block"><button onclick="document.getElementById('importFile').click()">📥 استيراد مشروع</button></label>
+  <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importProject(this)">
+  <button id="undoBtn" onclick="undo()">↩ تراجع</button>
+  <button id="redoBtn" onclick="redo()">↪ إعادة</button>
   <button class="gold" id="updateBtn" onclick="checkUpdate()">⬆ فحص التحديث</button>
 </header>
 <nav id="steps"></nav>
@@ -98,6 +134,13 @@ th{background:#0d1b33;color:#fff}
 </main>
 <div id="catTabs"></div>
 <div id="catalog"></div>
+<nav id="mobileBar">
+  <button onclick="goStep(1);window.scrollTo({top:document.getElementById('sidePanel').offsetTop-70,behavior:'smooth'})">📐 تقسيم</button>
+  <button onclick="goStep(5);window.scrollTo({top:document.getElementById('sidePanel').offsetTop-70,behavior:'smooth'})">✨ توليد</button>
+  <button class="gold" onclick="window.scrollTo({top:0,behavior:'smooth'})">👀 عرض ٣D</button>
+  <button onclick="saveProject()">💾 حفظ</button>
+  <button onclick="shareProject()">📤 مشاركة</button>
+</nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script src="three.min.js"></script>
@@ -1068,8 +1111,8 @@ function numRow(label,val,fn,min,max){return '<div class="row"><label>'+label+'<
 // ===== ميزة الكروكي الورقي وتصوير الحيطان =====
 const CAP_SIDES=[['back','الحيطة الخلفية'],['right','الحيطة اليمين'],['front','الحيطة الأمامية'],['left','الحيطة الشمال']];
 function defaultCapture(){
-  const side=(len,extra)=>Object.assign({len:len,empty:false,upper:true,sinkPos:0,stovePos:0,fridgePos:0,windowPos:0,windowW:120,doorPos:0,doorW:80,columnPos:0,columnW:30,recessPos:0,recessW:100,recessDepth:0},extra||{});
-  return {mode:'sketch',images:{},midColumn:{on:false,x:180,z:150,w:40},
+  const side=(len,extra)=>Object.assign({len:len,empty:false,upper:true,sinkPos:0,stovePos:0,fridgePos:0,windowPos:0,windowW:120,doorPos:0,doorW:80,columnPos:0,columnW:30,boilerPos:0,recessPos:0,recessW:100,recessDepth:0},extra||{});
+  return {mode:'sketch',images:{},dishRack:'auto',cornerType:'chamfer',obstacle:'none',wizard:{on:false,i:0},midColumn:{on:false,x:180,z:150,w:40},
     sides:{back:side(360,{sinkPos:150,stovePos:270}),right:side(300,{windowPos:150}),front:side(360,{doorPos:300,empty:true,upper:false}),left:side(300,{fridgePos:60})},
     report:''};
 }
@@ -1103,8 +1146,121 @@ function capNum(side,field,label){
 function capCheck(side,field,label){
   return '<label class="row" style="gap:6px"><input type="checkbox" '+(cap().sides[side][field]?'checked':'')+' onchange="setCap(\''+side+'\',\''+field+'\',this)"> '+label+'</label>';
 }
+// ===== معالج أسئلة التليفون: خطوة خطوة وهو بيصور عند الزبون =====
+const WIZ_SIDES=[['front','الحيطة الأمامية'],['left','الحيطة اللي على شمالك'],['right','الحيطة اللي على يمينك'],['back','الحيطة الخلفية']];
+const WIZ_STEPS=['front','left','right','back','sink','stove','fridge','window','door','obstacle','empty','upper','dish','corner','boiler','review'];
+function wiz(){const c=cap();if(!c.wizard)c.wizard={on:false,i:0};if(!c.dishRack)c.dishRack='auto';if(!c.cornerType)c.cornerType='chamfer';if(!c.obstacle)c.obstacle='none';return c.wizard}
+function startWizard(){const c=cap();c.mode='walls';wiz().on=true;wiz().i=0;S.step=1;renderAll();setTimeout(()=>$('sidePanel').scrollIntoView({behavior:'smooth'}),50)}
+function wizGo(d){const w=wiz();w.i=Math.max(0,Math.min(WIZ_STEPS.length-1,w.i+d));renderSide();$('sidePanel').scrollIntoView()}
+function wizSideLabel(k){return WIZ_SIDES.find(s=>s[0]===k)[1]}
+function wizChoiceBtns(field,allowNone){
+  const c=cap();let cur='none';
+  WIZ_SIDES.forEach(([k])=>{if(c.sides[k][field]>0)cur=k});
+  let h='<div class="chips" style="flex-direction:column;align-items:stretch">';
+  WIZ_SIDES.forEach(([k,label])=>{h+='<button class="'+(cur===k?'on':'')+'" style="padding:15px;font-size:16px;text-align:right" onclick="wizSetSide(\''+field+'\',\''+k+'\')">'+label+'</button>'});
+  if(allowNone)h+='<button class="'+(cur==='none'?'on':'')+'" style="padding:15px;font-size:16px;text-align:right" onclick="wizSetSide(\''+field+'\',\'none\')">مفيش</button>';
+  h+='</div>';
+  if(cur!=='none')h+='<div class="row" style="margin-top:10px"><label style="flex:1">مكانه من أول الحيطة (سم)</label><input type="number" style="width:96px" value="'+c.sides[cur][field]+'" onchange="cap().sides[\''+cur+'\'][\''+field+'\']=Number(this.value)||0"></div><div class="small">قيس من أول الحيطة لحد نص الحاجة بالظبط.</div>';
+  return h;
+}
+function wizSetSide(field,side){
+  const c=cap();
+  WIZ_SIDES.forEach(([k])=>{if(k!==side)c.sides[k][field]=0});
+  if(side!=='none'&&!c.sides[side][field])c.sides[side][field]=Math.round(c.sides[side].len/2);
+  if(side!=='none')c.sides[side].empty=false;
+  renderSide();
+}
+function wizHTML(){
+  const c=cap(),w=wiz(),id=WIZ_STEPS[w.i];
+  let q='',body='';
+  const photoStep=(key,label,optional)=>{
+    q='📷 صوّر '+label;
+    body='<p class="small">قف في نص المطبخ وصوّر الحيطة كلها من أولها لآخرها'+(optional?' (اختياري لو مش باينة)':'')+'.</p>'+capUpload(key,'صورة '+label)+
+      '<div class="row" style="margin-top:10px"><label style="flex:1">طول '+label+' (سم)</label><input type="number" style="width:96px" value="'+c.sides[key].len+'" onchange="wizSetLen(\''+key+'\',this.value)"></div>';
+  };
+  if(id==='front')photoStep('front','الحيطة الأمامية');
+  else if(id==='left')photoStep('left','الحيطة اللي على شمالك');
+  else if(id==='right')photoStep('right','الحيطة اللي على يمينك');
+  else if(id==='back')photoStep('back','الحيطة الخلفية',true);
+  else if(id==='sink'){q='🚰 الحوض هيبقى في أي حيطة؟';body=wizChoiceBtns('sinkPos',false)}
+  else if(id==='stove'){q='🔥 البوتاجاز هيبقى فين؟';body=wizChoiceBtns('stovePos',true)}
+  else if(id==='fridge'){q='🧊 التلاجة هتبقى فين؟ ولا مفيش تلاجة؟';body=wizChoiceBtns('fridgePos',true)}
+  else if(id==='window'){q='🪟 الشباك في أي حيطة؟ ولا مفيش؟';body=wizChoiceBtns('windowPos',true);
+    const cur=WIZ_SIDES.find(([k])=>c.sides[k].windowPos>0);
+    if(cur)body+='<div class="row"><label style="flex:1">عرض الشباك (سم)</label><input type="number" style="width:96px" value="'+c.sides[cur[0]].windowW+'" onchange="cap().sides[\''+cur[0]+'\'].windowW=Number(this.value)||120"></div><div class="small">العلوي هيبعد عن الشباك لوحده.</div>';}
+  else if(id==='door'){q='🚪 الباب في أي حيطة؟';body=wizChoiceBtns('doorPos',true);
+    const cur=WIZ_SIDES.find(([k])=>c.sides[k].doorPos>0);
+    if(cur)body+='<div class="row"><label style="flex:1">عرض الباب (سم)</label><input type="number" style="width:96px" value="'+c.sides[cur[0]].doorW+'" onchange="cap().sides[\''+cur[0]+'\'].doorW=Number(this.value)||80"></div><div class="small">الوحدات هتبعد عن الباب لوحدها.</div>';}
+  else if(id==='obstacle'){q='🧱 في عمود أو شطرة أو دخلة؟';
+    body='<div class="chips" style="flex-direction:column;align-items:stretch">'+
+      [['none','مفيش — الحيطان نضيفة'],['column','في عمود على حيطة'],['recess','في دخلة / حتة صغيرة شبه U'],['mid','في عمود في نص المطبخ']].map(([v,l])=>'<button class="'+(c.obstacle===v?'on':'')+'" style="padding:15px;font-size:16px;text-align:right" onclick="wizSetObstacle(\''+v+'\')">'+l+'</button>').join('')+'</div>';
+    if(c.obstacle==='column')body+='<h4>العمود في أي حيطة؟</h4>'+wizChoiceBtns('columnPos',false);
+    if(c.obstacle==='recess'){body+='<h4>الدخلة في أي حيطة؟</h4>'+wizChoiceBtns('recessPos',false);
+      const cur=WIZ_SIDES.find(([k])=>c.sides[k].recessPos>0);
+      if(cur)body+='<div class="row"><label style="flex:1">عرض الدخلة (سم)</label><input type="number" style="width:96px" value="'+c.sides[cur[0]].recessW+'" onchange="cap().sides[\''+cur[0]+'\'].recessW=Number(this.value)||100"></div><div class="row"><label style="flex:1">عمقها لجوه (سم)</label><input type="number" style="width:96px" value="'+c.sides[cur[0]].recessDepth+'" onchange="cap().sides[\''+cur[0]+'\'].recessDepth=Number(this.value)||40"></div>';}
+    if(c.obstacle==='mid')body+='<div class="row"><label style="flex:1">بعده عن الحيطة الشمال (سم)</label><input type="number" style="width:96px" value="'+c.midColumn.x+'" onchange="cap().midColumn.x=Number(this.value)||0"></div><div class="row"><label style="flex:1">بعده عن الحيطة الخلفية (سم)</label><input type="number" style="width:96px" value="'+c.midColumn.z+'" onchange="cap().midColumn.z=Number(this.value)||0"></div>';
+  }
+  else if(id==='empty'){q='⬜ في حيطة فاضية مش هيبقى عليها حاجة؟';
+    body='<div class="chips" style="flex-direction:column;align-items:stretch">'+WIZ_SIDES.map(([k,label])=>'<button class="'+(c.sides[k].empty?'on':'')+'" style="padding:15px;font-size:16px;text-align:right" onclick="cap().sides[\''+k+'\'].empty=!cap().sides[\''+k+'\'].empty;renderSide()">'+label+(c.sides[k].empty?' — فاضية ✅':'')+'</button>').join('')+'</div><div class="small">دوس على الحيطة الفاضية بس، والباقي سيبه.</div>';}
+  else if(id==='upper'){q='🗄️ العلوي هيبقى على أي حيطان؟';
+    body='<div class="chips" style="flex-direction:column;align-items:stretch">'+WIZ_SIDES.map(([k,label])=>'<button class="'+(c.sides[k].upper&&!c.sides[k].empty?'on':'')+'" style="padding:15px;font-size:16px;text-align:right" onclick="cap().sides[\''+k+'\'].upper=!cap().sides[\''+k+'\'].upper;renderSide()">'+label+(c.sides[k].empty?' (فاضية)':(c.sides[k].upper?' — فيها علوي ✅':' — من غير علوي'))+'</button>').join('')+'</div><div class="small">العلوي بيبعد لوحده عن الشباك والبوتاجاز والتلاجة.</div>';}
+  else if(id==='dish'){q='🍽️ المطبقية فين؟';
+    body='<div class="chips" style="flex-direction:column;align-items:stretch">'+
+      [['auto','فوق الحوض تلقائي'],['shiftR','مترحلة يمين الحوض'],['shiftL','مترحلة شمال الحوض'],['none','مفيش مطبقية']].map(([v,l])=>'<button class="'+(c.dishRack===v?'on':'')+'" style="padding:15px;font-size:16px;text-align:right" onclick="cap().dishRack=\''+v+'\';renderSide()">'+l+'</button>').join('')+'</div>';}
+  else if(id==='corner'){q='📐 الركنة هتبقى إزاي؟';
+    body='<div class="chips" style="flex-direction:column;align-items:stretch">'+
+      [['chamfer','ركن مشطوف بضلفة مائلة'],['doors','ركن عادي بضلفتين'],['lazy','ركن دوّار (لازي سوزان)'],['none','مفيش ركنة — وحدات عادية']].map(([v,l])=>'<button class="'+(c.cornerType===v?'on':'')+'" style="padding:15px;font-size:16px;text-align:right" onclick="cap().cornerType=\''+v+'\';renderSide()">'+l+'</button>').join('')+'</div><div class="small">الركنة بتتحط في أول ركن بين حيطتين عليهم وحدات، سفلي وعلوي.</div>';}
+  else if(id==='boiler'){q='♨️ في سخان حائطي؟ هيبقى فين؟';
+    body=wizChoiceBtns('boilerPos',true);}
+  else{ // review
+    q='✅ مراجعة قبل ما نرسم';
+    const nameOf=field=>{const f=WIZ_SIDES.find(([k])=>c.sides[k][field]>0);return f?wizSideLabel(f[0])+' عند '+c.sides[f[0]][field]+' سم':'مفيش'};
+    const rows=[
+      ['الصور',['front','left','right','back'].map(k=>wizSideLabel(k)+(c.images[k]?' ✅':' — ناقصة')).join('، ')],
+      ['الأطوال',WIZ_SIDES.map(([k,l])=>l+' '+c.sides[k].len+' سم').join('، ')],
+      ['الحوض',nameOf('sinkPos')],['البوتاجاز',nameOf('stovePos')],['التلاجة',nameOf('fridgePos')],
+      ['الشباك',nameOf('windowPos')],['الباب',nameOf('doorPos')],
+      ['عمود/دخلة',c.obstacle==='none'?'مفيش':c.obstacle==='mid'?'عمود في النص':nameOf(c.obstacle==='column'?'columnPos':'recessPos')],
+      ['حيطان فاضية',WIZ_SIDES.filter(([k])=>c.sides[k].empty).map(([,l])=>l).join('، ')||'مفيش'],
+      ['العلوي',WIZ_SIDES.filter(([k])=>c.sides[k].upper&&!c.sides[k].empty).map(([,l])=>l).join('، ')||'مفيش'],
+      ['المطبقية',{auto:'فوق الحوض تلقائي',shiftR:'مترحلة يمين الحوض',shiftL:'مترحلة شمال الحوض',none:'مفيش'}[c.dishRack]],
+      ['الركنة',{chamfer:'مشطوفة',doors:'عادية بضلفتين',lazy:'دوّارة',none:'مفيش'}[c.cornerType]],
+      ['السخان',nameOf('boilerPos')]
+    ];
+    body='<table>'+rows.map(r=>'<tr><th style="width:110px">'+r[0]+'</th><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+
+      (c.report?'<div class="small" style="white-space:pre-line">'+esc(c.report)+'</div>':'')+
+      '<button class="gold" style="width:100%;padding:16px;font-size:17px" onclick="wizExecute()">▶ ارسم المطبخ دلوقتي ووريه للزبون</button>';
+  }
+  let h='<div style="border:2px solid var(--gold);border-radius:14px;padding:14px;background:rgba(10,21,38,.55)">';
+  h+='<div class="small">أسئلة التليفون — خطوة '+(w.i+1)+' من '+WIZ_STEPS.length+'</div>';
+  h+='<div style="height:8px;background:#0a1830;border-radius:6px;margin:8px 0"><div style="height:8px;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--gold2));width:'+Math.round((w.i+1)/WIZ_STEPS.length*100)+'%"></div></div>';
+  h+='<h3 style="font-size:20px;line-height:1.5">'+q+'</h3>'+body;
+  h+='<div class="row" style="margin-top:16px">';
+  if(w.i>0)h+='<button style="flex:1;padding:14px" onclick="wizGo(-1)">⬅ اللي قبلها</button>';
+  if(w.i<WIZ_STEPS.length-1)h+='<button class="gold" style="flex:2;padding:14px;font-size:16px" onclick="wizGo(1)">التالي ➡</button>';
+  h+='</div><button style="width:100%;margin-top:8px" onclick="wiz().on=false;renderSide()">اقفل الأسئلة وارجع للتقسيم اليدوي</button></div>';
+  return h;
+}
+function wizSetLen(key,v){const c=cap();c.sides[key].len=Number(v)||c.sides[key].len;
+  if(key==='front')c.sides.back.len=c.sides.front.len;
+  if(key==='left')c.sides.right.len=c.sides.left.len;}
+function wizSetObstacle(v){const c=cap();c.obstacle=v;c.midColumn.on=(v==='mid');
+  if(v!=='column')WIZ_SIDES.forEach(([k])=>c.sides[k].columnPos=0);
+  if(v!=='recess')WIZ_SIDES.forEach(([k])=>{c.sides[k].recessPos=0;c.sides[k].recessDepth=0});
+  if(v==='recess'){const f=WIZ_SIDES.find(([k])=>c.sides[k].recessPos>0);if(!f){c.sides.back.recessPos=Math.round(c.sides.back.len/2)}WIZ_SIDES.forEach(([k])=>{if(c.sides[k].recessPos>0&&!c.sides[k].recessDepth)c.sides[k].recessDepth=40})}
+  renderSide();}
+function wizExecute(){if(executeCapture()){wiz().on=false;
+  // وري الزبون على طول: اخفي الحيطة الأمامية والشمال عشان المطبخ يبان من بره
+  S.hidden={N:false,E:false,S:true,W:true};
+  if(S.wallPolyHidden&&S.wallPolyHidden.length===4)S.wallPolyHidden=[false,false,true,true];
+  renderAll();setView('main');window.scrollTo({top:0,behavior:'smooth'})}else{wizardScrollReport()}}
+function wizardScrollReport(){renderSide()}
+
 function captureHTML(){
-  const c=cap();let h='<h3>📐 ارفع كروكي أو صوّر الحيطان</h3>';
+  const c=cap();
+  if(c.wizard&&c.wizard.on)return wizHTML();
+  let h='<h3>📱 أسئلة التليفون خطوة خطوة</h3><p class="small">البرنامج يسألك وانت عند الزبون: صوّر كل حيطة، وحدد الحوض والبوتاجاز والتلاجة والشباك والباب والعمود، وبعدين العلوي والمطبقية والركنة والسخان، وفي الآخر يرسم المطبخ على طول.</p><button class="gold" style="width:100%;padding:15px;font-size:16px" onclick="startWizard()">▶ ابدأ الأسئلة خطوة خطوة</button>';
+  h+='<h3>📐 ارفع كروكي أو صوّر الحيطان</h3>';
   h+='<div class="chips"><button class="'+(c.mode==='sketch'?'on':'')+'" onclick="setCapMode(\'sketch\')">كروكي على ورقة</button><button class="'+(c.mode==='walls'?'on':'')+'" onclick="setCapMode(\'walls\')">تصوير حيطة حيطة</button></div>';
   if(c.mode==='sketch'){
     h+='<p class="small">صوّر الكروكي المرسوم على الورقة: صورة للسفلي وصورة للعلوي، واكتب على الكروكي الأطوال وهنا حوض وهنا عمود والدخلات. بعد الرفع أكّد المعلومات المكتوبة تحت كل حيطة ودوس نفّذ، والبرنامج يرسمه على طول من غير تقسيم يدوي.</p>';
@@ -1256,6 +1412,8 @@ function executeCapture(){
       if(s.windowPos>0)upObs.push([s.windowPos-s.windowW/2,s.windowPos+s.windowW/2]);
       if(s.stovePos>0)upObs.push([s.stovePos-45,s.stovePos+45]);
       if(s.fridgePos>0)upObs.push([s.fridgePos-40,s.fridgePos+40]);
+      if(s.sinkPos>0&&c.dishRack&&c.dishRack!=='none'){const dp=s.sinkPos+(c.dishRack==='shiftR'?70:c.dishRack==='shiftL'?-70:0);upObs.push([dp-30,dp+30])}
+      if(s.boilerPos>0)upObs.push([s.boilerPos-23,s.boilerPos+23]);
       upObs.sort((x,y)=>x[0]-y[0]);
       let ucur=a;
       upObs.forEach(([oa,ob])=>{
@@ -1265,11 +1423,33 @@ function executeCapture(){
       if(ucur<b)capFill(P,side,ucur,b,true,W,D);
     }
   });
+  // المطبقية والسخان والركنة من أسئلة التليفون
+  order.forEach(side=>{
+    const s=c.sides[side];
+    if(s.sinkPos>0&&c.dishRack&&c.dishRack!=='none'&&s.upper&&!s.empty){
+      const dp=Math.max(35,Math.min(s.len-35,s.sinkPos+(c.dishRack==='shiftR'?70:c.dishRack==='shiftL'?-70:0)));
+      const at=capPlace(side,dp,35,W,D);P.push(piece(findCat('dishIn'),at.x,at.z,at.rot,{w:60}));
+    }
+    if(s.boilerPos>0&&!s.empty){
+      const at=capPlace(side,s.boilerPos,25,W,D);P.push(piece(findCat('boiler'),at.x,at.z,at.rot,{w:45}));
+    }
+  });
+  if(c.cornerType&&c.cornerType!=='none'){
+    const corners=[['back','left',-W/2+0.45,-D/2+0.45,45],['back','right',W/2-0.45,-D/2+0.45,-45],['front','right',W/2-0.45,D/2-0.45,-135],['front','left',-W/2+0.45,D/2-0.45,135]];
+    const cn=corners.find(([a,b])=>!c.sides[a].empty&&!c.sides[b].empty);
+    if(cn){
+      const [, ,cx,cz,rot]=cn;
+      for(let i=P.length-1;i>=0;i--){const q=P[i];if(Math.abs(q.x-cx)<0.55&&Math.abs(q.z-cz)<0.55&&(q.kind.startsWith('base')||q.kind.startsWith('drawers')||q.kind.startsWith('wall')))P.splice(i,1)}
+      const kind=c.cornerType==='lazy'?'cornerLazy':c.cornerType==='doors'?'cornerDoors':'chamferBase';
+      P.push(piece(findCat(kind),cx,cz,rot,{w:90,d:90}));
+      if(c.sides[cn[0]].upper||c.sides[cn[1]].upper)P.push(piece(findCat(c.cornerType==='chamfer'?'chamferWall':'cornerWall'),cx,cz,rot,{w:80,d:80}));
+    }
+  }
   if(c.midColumn&&c.midColumn.on){
     P.push(piece(findCat('partition'),-W/2+c.midColumn.x/100,-D/2+c.midColumn.z/100,0,{w:c.midColumn.w,d:c.midColumn.w,h:280,name:'عمود في النص'}));
   }
   const recessCount=order.filter(k=>c.sides[k].recessDepth>0).length;
-  c.report='✅ اتنفذ: '+P.length+' قطعة على '+order.filter(k=>!c.sides[k].empty).length+' حيطان'+(recessCount?'، ودخلة شبه U في '+recessCount+' حيطة':'')+'، والحيطان مرسومة بشكلها الحقيقي.';
+  c.report='✅ اتنفذ: '+P.length+' قطعة'+(c.dishRack&&c.dishRack!=='none'?'، مطبقية '+({auto:'فوق الحوض',shiftR:'مترحلة يمين الحوض',shiftL:'مترحلة شمال الحوض'}[c.dishRack]||''):'')+(c.cornerType&&c.cornerType!=='none'?'، ركنة '+({chamfer:'مشطوفة',doors:'بضلفتين',lazy:'دوّارة'}[c.cornerType]||''):'')+' على '+order.filter(k=>!c.sides[k].empty).length+' حيطان'+(recessCount?'، ودخلة شبه U في '+recessCount+' حيطة':'')+'، والحيطان مرسومة بشكلها الحقيقي.';
   S.capture=c;
   renderAll();toast('اتنفذ واترسم المطبخ — '+P.length+' قطعة');
   return true;
@@ -1476,7 +1656,7 @@ function checkCollision(p){
   const hit=S.pieces.some(q=>q.id!==p.id&&Math.abs(q.x-p.x)<(q.w+p.w)/200-0.02&&Math.abs(q.z-p.z)<0.5&&Math.abs(q.y-p.y)<60);
   if(hit)toast('⚠ القطعة خابطة في قطعة تانية');
 }
-function renderAll(){renderSteps();renderSide();renderCatalog();rebuild()}
+function renderAll(){renderSteps();renderSide();renderCatalog();rebuild();if(typeof saveDraft==='function')saveDraft()}
 
 // ===== حفظ وتصدير وتحديث =====
 function designData(){S.client=$('clientName').value;S.projectName=$('projectName').value;return JSON.parse(JSON.stringify(S))}
@@ -1568,6 +1748,29 @@ function exportVideo(){
   const t0=performance.now();
   (function spinFrame(){const t=(performance.now()-t0)/6000;cam.theta=keepTheta+t*Math.PI*2;if(t<1)requestAnimationFrame(spinFrame);else rec.stop()})();
 }
+async function shareProject(){
+  const name=($('projectName').value.trim()||'مطبخ-بدون-اسم').replace(/[\\/:*?"<>|]/g,'-');
+  const data={app:'kitchen-design',version:'1.0.7',name,client:$('clientName').value,design:designData(),exportedAt:new Date().toISOString()};
+  const file=new File([JSON.stringify(data,null,1)],name+'.json',{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'مشروع مطبخ: '+name,files:[file]});toast('اتشارك المشروع — افتحه على الكمبيوتر من «استيراد مشروع»');return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  download(name+'.json',file);toast('نزل ملف المشروع — ابعته للكمبيوتر وافتحه من «استيراد مشروع»');
+}
+async function importProject(input){
+  const f=input.files&&input.files[0];input.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    const design=d.design||d;
+    if(!design||!Array.isArray(design.pieces)||!design.walls)throw new Error('الملف ده مش مشروع مطبخ');
+    snapshot();S=design;delete S.projectId;
+    uid=Math.max(1,...S.pieces.map(x=>(x.id||0)+1));
+    $('clientName').value=d.client||S.client||'';$('projectName').value=d.name||S.projectName||'';
+    renderAll();toast('اتفتح المشروع — كمّل عليه هنا');
+  }catch(e){toast('الاستيراد فشل: '+e.message)}
+}
+let _draftT=null;
+function saveDraft(){clearTimeout(_draftT);_draftT=setTimeout(()=>{try{localStorage.setItem('kitchenDraft',JSON.stringify({client:$('clientName').value,projectName:$('projectName').value,design:designData()}))}catch(e){}},400)}
 async function checkUpdate(){
   const btn=$('updateBtn');btn.textContent='بنفحص…';btn.disabled=true;
   try{
@@ -1587,6 +1790,10 @@ fetch('/api/state').then(r=>r.json()).then(d=>{if(d.version)$('ver').textContent
 resize();renderAll();animate();
 // فتح مباشر من رابط: ?example=1&theta=..&phi=..&r=..&hide=3,4 (أضلع حيطان مخفية)
 try{const q=new URLSearchParams(location.search);
+  if(!q.get('example')&&!q.get('captureTest')&&(q.get('mobile')||innerWidth<=760)){
+    const dr=JSON.parse(localStorage.getItem('kitchenDraft')||'null');
+    if(dr&&dr.design&&Array.isArray(dr.design.pieces)){S=dr.design;uid=Math.max(1,...S.pieces.map(x=>(x.id||0)+1));$('clientName').value=dr.client||'';$('projectName').value=dr.projectName||'';renderAll();toast('رجعنا لآخر تصميم كنت شغال عليه على التليفون')}
+  }
   if(q.get('example')){S=kitchendrawDesign();if(q.get('hide')!==null)S.wallPolyHidden=S.wallPoly.map((_,i)=>q.get('hide').split(',').includes(String(i)));renderAll()}
   if(q.get('captureTest'))captureTest(Number(q.get('captureTest')));
   ['theta','phi','r','tx','ty','tz'].forEach(k=>{if(q.get(k)!==null)cam[k]=Number(q.get(k))});
