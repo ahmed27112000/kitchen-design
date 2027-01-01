@@ -1,7 +1,7 @@
 {
- "version": "1.0.4",
- "notes": "١.٠.٤: إعادة رسم مثال مطبخ KitchenDraw على الكروكي المعتمد بالظبط — مش حرف U، حيطة الحوض منفصلة على فاصل، البوتاجاز الأحمر في حتة لوحده من غير عمود، وكل القطع ملزوقة في بعضها من غير فراغات. إصلاح حوض مزدوج ملون وباكسبلاش طافي.",
- "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.4/Kitchen-Design-v1.0.4.zip",
+ "version": "1.0.5",
+ "notes": "١.٠.٥: حيطان بنقاط بأضلع متعددة — ارسم حيطان المطبخ بشكلها الحقيقي غير المستطيل (حيطة وحتة صغيرة وحيطة صغيرة) واخفي أي ضلع لوحده، ومثال KitchenDraw بقى مرسوم على حيطانه الحقيقية المتدرجة مش مستطيل ومش حرف U.",
+ "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.5/Kitchen-Design-v1.0.5.zip",
  "files": [
   {
    "path": "START.bat",
@@ -15,7 +15,7 @@
   },
   {
    "path": "app/package.json",
-   "sha256": "d6f9893180ed35878674565c690c9534eddb1f040d616b364cc16f708b6c4f22",
+   "sha256": "ddcf54c00aca6e68a4b0b15068db852ca70db9a2ec5f665b75e79eb44fc962f9",
    "size": 135
   },
   {
@@ -35,8 +35,8 @@
   },
   {
    "path": "app/public/index.html",
-   "sha256": "f92abcded7b489e3086a42644f9595189377c49467ef6a2d14d32ecda42559e6",
-   "size": 95679
+   "sha256": "34045fb42998fc09401dfbc1a3865da48f55d30da87a4863abf05a39e9c4e43a",
+   "size": 99968
   },
   {
    "path": "app/public/three.min.js",

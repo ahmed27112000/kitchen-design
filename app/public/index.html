@@ -63,7 +63,7 @@ th{background:#0d1b33;color:#fff}
 </head>
 <body>
 <header>
-  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.4</span></small></div>
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.5</span></small></div>
   <div class="spacer"></div>
   <input id="clientName" placeholder="اسم العميل" style="width:150px">
   <input id="projectName" placeholder="اسم المشروع" style="width:160px">
@@ -269,6 +269,11 @@ function kitchendrawDesign(){
   const d={step:5,walls:{N:360,E:400,S:360,W:400},cornerOffset:0,
     openings:[{type:'باب',wall:'S',pos:300,w:80}],columns:[],cuts:[],
     hidden:{N:false,E:true,S:true,W:false},utils:{plumbing:true,electric:true,gas:true},
+    // حيطان المطبخ بشكلها الحقيقي من الكروكي (نقاط بالمتر، بالترتيب):
+    // حيطة شمالية، حتة صغيرة نازلة، حيطة الحوض، حيطة شرقية مخفية فيها الباب ٨٠،
+    // حيطة أمامية مقفولة كلها، وحيطة غربية طويلة. مش مستطيل ومش حرف U.
+    wallPoly:[[-1.8,-2.0],[-0.2,-2.0],[-0.2,-0.85],[1.8,-0.85],[1.8,2.0],[-1.8,2.0]],
+    wallPolyHidden:[false,false,false,true,true,false],
     kitchenType:'alumetal',subtype:'ألوميتال كلادينج',color:'#efe3cb',color2:'#efe3cb',
     counter:'#17181c',counterName:'رخام أسود بعروق',doorStyle:'مفصلي',handle:'أسود مط',
     pieces:[],selected:null,openAll:false,night:false,plainWalls:true,client:'',projectName:'مطبخ KitchenDraw',projectId:null};
@@ -295,15 +300,14 @@ function kitchendrawDesign(){
   P.push(piece(findCat('chamferWall'),-1.05,1.825,180,{w:80}));
   P.push(piece(findCat('wall'),-0.2,1.825,180,{w:90}));
   P.push(piece(findCat('wall1'),0.475,1.825,180,{w:45}));
-  // فاصل حيطة ضلع الحوض + الحوض المزدوج الملون ووحدات ملزوقة حواليه
-  P.push(piece(findCat('partition'),0.85,-0.85,0,{w:190}));
+  // الحوض على حيطة الحوض نفسها (الضلع التالت في الحيطان) ووحدات ملزوقة حواليه
   P.push(piece(findCat('base1'),0.175,-0.55,0,{w:45}));
   P.push(piece(findCat('sinkDoubleColor'),0.9,-0.55,0,{w:100}));
   P.push(piece(findCat('fixed'),1.6,-0.55,0,{w:40}));
   // علوي الحوض + السخان الحائطي في آخره، كله ملزوق
-  P.push(piece(findCat('wall'),0.35,-0.615,0,{w:80}));
-  P.push(piece(findCat('wall'),1.1,-0.615,0,{w:70}));
-  P.push(piece(findCat('boiler'),1.625,-0.665,0,{w:35}));
+  P.push(piece(findCat('wall'),0.35,-0.675,0,{w:80}));
+  P.push(piece(findCat('wall'),1.1,-0.675,0,{w:70}));
+  P.push(piece(findCat('boiler'),1.625,-0.725,0,{w:35}));
   return d;
 }
 S=defaultDesign(1);
@@ -333,15 +337,30 @@ function buildRoom(){
   if(roomGroup)scene.remove(roomGroup);
   roomGroup=new THREE.Group();scene.add(roomGroup);
   const W=S.walls.N/100,D=S.walls.E/100,off=S.cornerOffset/100,H=2.8;
-  const floor=box(W+0.7,0.05,D+0.7,'#d8d2c4',off/2,-0.025,0,roomGroup,0.25);
-  floor.material=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:0.18,metalness:0.08});
-  for(let i=-3;i<=3;i++){box(W+0.7,0.006,0.012,'#b9b2a2',off/2,0.004,i*(D/6),roomGroup,0.4);box(0.012,0.006,D+0.7,'#b9b2a2',i*(W/6)+off/2,0.004,0,roomGroup,0.4)}
-  box(2.4,0.012,1.1,'#3a3f4a',0,0.008,0.75,roomGroup,0.9); // سجادة
+  const poly=(S.wallPoly&&S.wallPoly.length>2)?S.wallPoly:null;
+  if(poly){
+    // أرضية وحيطان بنفس شكل النقاط بالظبط (أضلع متعددة، مش مستطيل)
+    const shape=new THREE.Shape(poly.map(pt=>new THREE.Vector2(pt[0],-pt[1])));
+    const fl=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:0.18,metalness:0.08,side:THREE.DoubleSide}));
+    fl.rotation.x=-Math.PI/2;fl.position.y=0.001;fl.receiveShadow=true;roomGroup.add(fl);
+    const wallC2='#e8e2d4';
+    poly.forEach((pt,i)=>{
+      if(S.wallPolyHidden&&S.wallPolyHidden[i])return;
+      const q=poly[(i+1)%poly.length],dx=q[0]-pt[0],dz=q[1]-pt[1],len=Math.hypot(dx,dz);
+      if(len<0.01)return;
+      const seg=box(len+0.12,H,0.12,wallC2,(pt[0]+q[0])/2,H/2,(pt[1]+q[1])/2,roomGroup,0.9);
+      seg.rotation.y=-Math.atan2(dz,dx);
+    });
+  }
+  const floor=poly?null:box(W+0.7,0.05,D+0.7,'#d8d2c4',off/2,-0.025,0,roomGroup,0.25);
+  if(floor)floor.material=new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:0.18,metalness:0.08});
+  if(!poly)for(let i=-3;i<=3;i++){box(W+0.7,0.006,0.012,'#b9b2a2',off/2,0.004,i*(D/6),roomGroup,0.4);box(0.012,0.006,D+0.7,'#b9b2a2',i*(W/6)+off/2,0.004,0,roomGroup,0.4)}
+  if(!S.plainWalls)box(2.4,0.012,1.1,'#3a3f4a',0,0.008,0.75,roomGroup,0.9); // سجادة
   const wallC='#e8e2d4';
-  if(!S.hidden.N)box(W,H,0.12,wallC,off/2,H/2,-D/2-0.06,roomGroup,0.9);
-  if(!S.hidden.S)box(W,H,0.12,wallC,-off/2,H/2,D/2+0.06,roomGroup,0.9);
-  if(!S.hidden.E){const e=box(0.12,H,D,wallC,W/2+0.06,H/2,0,roomGroup,0.9);e.rotation.y=Math.atan2(off,D)}
-  if(!S.hidden.W)box(0.12,H,D,wallC,-W/2-0.06,H/2,0,roomGroup,0.9);
+  if(!poly&&!S.hidden.N)box(W,H,0.12,wallC,off/2,H/2,-D/2-0.06,roomGroup,0.9);
+  if(!poly&&!S.hidden.S)box(W,H,0.12,wallC,-off/2,H/2,D/2+0.06,roomGroup,0.9);
+  if(!poly&&!S.hidden.E){const e=box(0.12,H,D,wallC,W/2+0.06,H/2,0,roomGroup,0.9);e.rotation.y=Math.atan2(off,D)}
+  if(!poly&&!S.hidden.W)box(0.12,H,D,wallC,-W/2-0.06,H/2,0,roomGroup,0.9);
   // باكسبلاش رخام ورا الكونتر الشمالي والشرقي (مش في مثال KitchenDraw عشان حيطة الحوض منفصلة)
   if(!S.plainWalls){
     box(W-0.4,0.62,0.03,S.counter,0,1.2,-D/2+0.02,roomGroup,0.22,0.1);
@@ -1007,7 +1026,7 @@ function renderSteps(){
 function goStep(n){S.step=n;renderAll()}
 function planSVG(){
   const W=S.walls.N,D=S.walls.E,off=S.cornerOffset,sc=240/Math.max(W,D),w=W*sc,d=D*sc,x0=30,y0=25;
-  const pts=[[x0+off*sc,y0],[x0+w,y0],[x0+w-off*sc,y0+d],[x0,y0+d]];
+  const pts=(S.wallPoly&&S.wallPoly.length>2)?S.wallPoly.map(pt=>[x0+(pt[0]*100+W/2)*sc,y0+(pt[1]*100+D/2)*sc]):[[x0+off*sc,y0],[x0+w,y0],[x0+w-off*sc,y0+d],[x0,y0+d]];
   let s='<svg id="plan" viewBox="0 0 300 '+(d+55)+'" height="'+(d+55)+'">';
   s+='<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="#13294d" stroke="#c9a24b" stroke-width="3"/>';
   S.pieces.forEach(p=>{
@@ -1061,6 +1080,15 @@ function renderSide(){
     h+='<div class="row"><button onclick="addColumn()">➕ عمود</button><button onclick="addCut()">➕ شطرة حيطة</button></div>';
     if(S.cuts.length)h+='<div class="small">شطرات: '+S.cuts.length+' (تظهر في المسقط)</div>';
     h+='<h4>إخفاء حيطان</h4><div class="chips">'+['N','E','S','W'].map(w=>'<button class="'+(S.hidden[w]?'on':'')+'" onclick="toggleWall(\''+w+'\')">'+({N:'شمال',E:'شرق',S:'جنوب',W:'غرب'})[w]+'</button>').join('')+'</div>';
+        h+='<h4>حيطان بنقاط (شكل غير مستطيل)</h4>';
+    if(S.wallPoly&&S.wallPoly.length>2){
+      S.wallPoly.forEach((pt,i)=>{const q=S.wallPoly[(i+1)%S.wallPoly.length];const len=Math.round(Math.hypot(q[0]-pt[0],q[1]-pt[1])*100);
+        h+='<div class="row"><span style="flex:1">ضلع '+(i+1)+' — '+len+' سم</span><button class="'+(S.wallPolyHidden&&S.wallPolyHidden[i]?'on':'')+'" onclick="togglePolyWall('+i+')">'+(S.wallPolyHidden&&S.wallPolyHidden[i]?'مخفية':'باينة')+'</button></div>';
+        h+='<div class="row"><label>نقطة '+(i+1)+' أفقي سم</label><input type="number" value="'+Math.round(pt[0]*100)+'" onchange="setPolyPoint('+i+',0,this.value)"><label>رأسي سم</label><input type="number" value="'+Math.round(pt[1]*100)+'" onchange="setPolyPoint('+i+',1,this.value)"><button onclick="delPolyPoint('+i+')">حذف</button></div>';});
+      h+='<div class="row"><button onclick="addPolyPoint()">➕ ضيف نقطة (ضلع جديد)</button><button onclick="clearPoly()">ارجع مستطيل</button></div>';
+    }else{
+      h+='<div class="small">المطبخ مش مستطيل؟ فعّل الحيطان بنقاط وحرّك كل نقطة لحد ما الشكل يبقى زي الحقيقي.</div><button class="gold" onclick="startPoly()">فعّل حيطان بنقاط</button>';
+    }
     h+='<h4>نقاط التأسيس</h4><div class="chips">'+[['plumbing','سباكة'],['electric','كهرباء'],['gas','غاز']].map(u=>'<button class="'+(S.utils[u[0]]?'on':'')+'" onclick="toggleUtil(\''+u[0]+'\')">'+u[1]+'</button>').join('')+'</div>';
   }else if(S.step===2){
     h='<h3>المطبخ ألوميتال ولا خشب؟</h3><div class="chips" style="flex-direction:column;align-items:stretch">';
@@ -1097,6 +1125,12 @@ function addColumn(){snapshot();S.columns.push({wall:'E',pos:200,w:30});renderAl
 function delColumn(i){snapshot();S.columns.splice(i,1);renderAll()}
 function addCut(){snapshot();S.cuts.push({wall:'N',pos:150,w:40});toast('اتضافت شطرة حيطة');renderAll()}
 function toggleWall(w){S.hidden[w]=!S.hidden[w];renderAll()}
+function togglePolyWall(i){if(!S.wallPolyHidden)S.wallPolyHidden=S.wallPoly.map(()=>false);S.wallPolyHidden[i]=!S.wallPolyHidden[i];renderAll()}
+function setPolyPoint(i,axis,v){snapshot();S.wallPoly[i][axis]=(Number(v)||0)/100;renderAll()}
+function addPolyPoint(){snapshot();const a=S.wallPoly[S.wallPoly.length-1],b=S.wallPoly[0];S.wallPoly.push([(a[0]+b[0])/2,(a[1]+b[1])/2]);if(S.wallPolyHidden)S.wallPolyHidden.push(false);renderAll()}
+function delPolyPoint(i){if(S.wallPoly.length<=3)return toast('لازم ٣ نقاط على الأقل');snapshot();S.wallPoly.splice(i,1);if(S.wallPolyHidden)S.wallPolyHidden.splice(i,1);renderAll()}
+function clearPoly(){snapshot();delete S.wallPoly;delete S.wallPolyHidden;renderAll()}
+function startPoly(){snapshot();const W=S.walls.N/200,D=S.walls.E/200;S.wallPoly=[[-W,-D],[W,-D],[W,D],[-W,D]];S.wallPolyHidden=[false,false,true,true];renderAll()}
 function toggleUtil(u){S.utils[u]=!S.utils[u];renderSide()}
 function setType(k){snapshot();S.kitchenType=k;S.subtype='';renderAll()}
 function setSubtype(s){snapshot();S.subtype=s;renderSide();updatePrice()}
@@ -1108,7 +1142,7 @@ function setHandle(d){snapshot();S.handle=d;renderAll()}
 function proposalPrice(v){const keep=S,keepUid=uid;const d=defaultDesign(v);S=Object.assign({},keep,{pieces:d.pieces});const p=calcPrice();S=keep;uid=keepUid;return p}
 function applyProposal(v){
   snapshot();
-  const keep={walls:S.walls,openings:S.openings,columns:S.columns,cuts:S.cuts,hidden:S.hidden,utils:S.utils,cornerOffset:S.cornerOffset,client:S.client,projectName:S.projectName,projectId:S.projectId};
+  const keep={walls:S.walls,wallPoly:S.wallPoly,wallPolyHidden:S.wallPolyHidden,openings:S.openings,columns:S.columns,cuts:S.cuts,hidden:S.hidden,utils:S.utils,cornerOffset:S.cornerOffset,client:S.client,projectName:S.projectName,projectId:S.projectId};
   const choices={kitchenType:S.kitchenType,subtype:S.subtype,color:S.color,color2:S.color2,counter:S.counter,counterName:S.counterName,doorStyle:S.doorStyle,handle:S.handle};
   const d=defaultDesign(v);
   S=Object.assign(d,keep,choices,{step:5});
@@ -1292,6 +1326,11 @@ async function checkUpdate(){
 }
 fetch('/api/state').then(r=>r.json()).then(d=>{if(d.version)$('ver').textContent=d.version}).catch(()=>{});
 resize();renderAll();animate();
+// فتح مباشر من رابط: ?example=1&theta=..&phi=..&r=..&hide=3,4 (أضلع حيطان مخفية)
+try{const q=new URLSearchParams(location.search);
+  if(q.get('example')){S=kitchendrawDesign();if(q.get('hide')!==null)S.wallPolyHidden=S.wallPoly.map((_,i)=>q.get('hide').split(',').includes(String(i)));renderAll()}
+  ['theta','phi','r','tx','ty','tz'].forEach(k=>{if(q.get(k)!==null)cam[k]=Number(q.get(k))});
+}catch(e){}
 setTimeout(resize,300);
 
 </script>
