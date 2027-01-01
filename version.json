@@ -1,7 +1,7 @@
 {
- "version": "1.0.2",
- "notes": "١.٠.٢: كتالوج أكمل (١٠٠ قطعة) — أدراج ٥، وحدة تحت الحوض، سلة فرز، درج أدوات، مقعد شباك، رف بهارات وحامل حلل، دولاب مكنسة ومؤن ضيق، حوض فارم هاوس، مسطح إندكشن، شفاط سليم، مبرد مشروبات، غسالة مدمجة، كرسي بار وعربة تحضير، وإصلاحات أسعار وتوليد.",
- "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.2/Kitchen-Design-v1.0.2.zip",
+ "version": "1.0.3",
+ "notes": "١.٠.٣: قطع جديدة من مطبخ KitchenDraw — سخان مياه حائطي، بوتاجاز رينج كبير ١٠٠ أحمر، ركن مشطوف سفلي وعلوي، ركن علوي بضلفة زجاج، فاصل حيطة جزئية، حوض مزدوج ملون (الكتالوج ١٠٧ قطعة)، مثال جاهز لنفس المطبخ في خطوة التوليد، تدوير القطع ٤٥ درجة، وإضافة قطع على الحيطان الأربع.",
+ "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.3/Kitchen-Design-v1.0.3.zip",
  "files": [
   {
    "path": "START.bat",
@@ -15,8 +15,8 @@
   },
   {
    "path": "app/package.json",
-   "sha256": "c5e777726a5c204dcf9745957034a0ee86555786b52b8a582e69d8c81738f33b",
-   "size": 128
+   "sha256": "1163d7fdcefcf06022f9068a7523a2cfb5761a73081bbb49639d9c2efa662618",
+   "size": 135
   },
   {
    "path": "app/server.js",
@@ -35,15 +35,13 @@
   },
   {
    "path": "app/public/index.html",
-   "sha256": "c6776d2453a3e429300ece7a811381ddb8df907bbbd71c08d5825d718ee6ef5d",
-   "size": 85988
+   "sha256": "6e0ebd8e20ac74a0d3f969acff8756b97aa88ff8a6f5cb4ba30897eb89e3ad78",
+   "size": 94484
   },
   {
    "path": "app/public/three.min.js",
    "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
    "size": 669884
   }
- ],
- "sha256": "e8aacd816d8d184ed9fc9aa34eb3f591bae3f6790b5435afa5d18f0e85775351",
- "size": 32163802
+ ]
 }
