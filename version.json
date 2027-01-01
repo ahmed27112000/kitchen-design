@@ -1,7 +1,7 @@
 {
- "version": "1.0.3",
- "notes": "١.٠.٣: قطع جديدة من مطبخ KitchenDraw — سخان مياه حائطي، بوتاجاز رينج كبير ١٠٠ أحمر، ركن مشطوف سفلي وعلوي، ركن علوي بضلفة زجاج، فاصل حيطة جزئية، حوض مزدوج ملون (الكتالوج ١٠٧ قطعة)، مثال جاهز لنفس المطبخ في خطوة التوليد، تدوير القطع ٤٥ درجة، وإضافة قطع على الحيطان الأربع.",
- "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.3/Kitchen-Design-v1.0.3.zip",
+ "version": "1.0.4",
+ "notes": "١.٠.٤: إعادة رسم مثال مطبخ KitchenDraw على الكروكي المعتمد بالظبط — مش حرف U، حيطة الحوض منفصلة على فاصل، البوتاجاز الأحمر في حتة لوحده من غير عمود، وكل القطع ملزوقة في بعضها من غير فراغات. إصلاح حوض مزدوج ملون وباكسبلاش طافي.",
+ "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.0.4/Kitchen-Design-v1.0.4.zip",
  "files": [
   {
    "path": "START.bat",
@@ -15,7 +15,7 @@
   },
   {
    "path": "app/package.json",
-   "sha256": "1163d7fdcefcf06022f9068a7523a2cfb5761a73081bbb49639d9c2efa662618",
+   "sha256": "d6f9893180ed35878674565c690c9534eddb1f040d616b364cc16f708b6c4f22",
    "size": 135
   },
   {
@@ -35,8 +35,8 @@
   },
   {
    "path": "app/public/index.html",
-   "sha256": "6e0ebd8e20ac74a0d3f969acff8756b97aa88ff8a6f5cb4ba30897eb89e3ad78",
-   "size": 94484
+   "sha256": "f92abcded7b489e3086a42644f9595189377c49467ef6a2d14d32ecda42559e6",
+   "size": 95679
   },
   {
    "path": "app/public/three.min.js",

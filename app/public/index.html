@@ -63,7 +63,7 @@ th{background:#0d1b33;color:#fff}
 </head>
 <body>
 <header>
-  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.3</span></small></div>
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.4</span></small></div>
   <div class="spacer"></div>
   <input id="clientName" placeholder="اسم العميل" style="width:150px">
   <input id="projectName" placeholder="اسم المشروع" style="width:160px">
@@ -264,38 +264,46 @@ function defaultDesign(variant){
 }
 function kitchendrawDesign(){
   uid=1;
-  const d={step:5,walls:{N:460,E:380,S:460,W:380},cornerOffset:0,
-    openings:[{type:'باب',wall:'S',pos:90,w:80}],columns:[],cuts:[],
-    hidden:{N:false,E:false,S:true,W:true},utils:{plumbing:true,electric:true,gas:true},
+  // مبني على الكروكي المعتمد: ضلع غربي طويل + بوتاجاز شمالي + ضلع حوض شرقي على فاصل + ركن مشطوف جنوبي غربي
+  // كل قطعة ملزوقة في اللي جنبها: نهاية كل قطعة = بداية اللي بعدها بالظبط، من غير أي فراغات
+  const d={step:5,walls:{N:360,E:400,S:360,W:400},cornerOffset:0,
+    openings:[{type:'باب',wall:'S',pos:300,w:80}],columns:[],cuts:[],
+    hidden:{N:false,E:true,S:true,W:false},utils:{plumbing:true,electric:true,gas:true},
     kitchenType:'alumetal',subtype:'ألوميتال كلادينج',color:'#efe3cb',color2:'#efe3cb',
     counter:'#17181c',counterName:'رخام أسود بعروق',doorStyle:'مفصلي',handle:'أسود مط',
-    pieces:[],selected:null,openAll:false,night:false,client:'',projectName:'مطبخ KitchenDraw',projectId:null};
-  const P=d.pieces,zN=-1.55,xE=1.95;
-  // الحيطة الشمالية: علوي مشطوف + ضلفتين + ركن زجاج، وسفلي أدراج ووحدات
-  P.push(piece(findCat('chamferWall'),-1.55,zN-0.1,0));
-  P.push(piece(findCat('wall'),-0.55,zN-0.12,0));
-  P.push(piece(findCat('wall'),0.35,zN-0.12,0));
-  P.push(piece(findCat('cornerWallGlass'),1.35,zN-0.02,0));
-  P.push(piece(findCat('drawers3'),-1.35,zN,0));
-  P.push(piece(findCat('base'),-0.55,zN,0));
-  P.push(piece(findCat('drawerDoors'),0.35,zN,0));
-  P.push(piece(findCat('cornerLazy'),1.45,zN+0.1,0));
-  // الحيطة الشرقية: علوي وسفلي وأدراج طويلة
-  P.push(piece(findCat('wall'),xE,-0.55,-90));
-  P.push(piece(findCat('wall1'),xE,0.25,-90));
-  P.push(piece(findCat('drawers4'),xE,-0.45,-90));
-  P.push(piece(findCat('base'),xE,0.4,-90));
-  P.push(piece(findCat('tallDrawers'),xE,1.15,-90,{w:60,h:190}));
-  // ضلع الحوض المزدوج الملون وفاصل وراه وسخان حائطي
-  P.push(piece(findCat('sinkDoubleColor'),0.15,1.28,180));
-  P.push(piece(findCat('base1'),-0.62,1.28,180));
-  P.push(piece(findCat('partition'),0.45,1.72,0,{w:220}));
-  P.push(piece(findCat('wall'),-0.15,1.55,180));
-  P.push(piece(findCat('boiler'),1.05,1.55,180));
-  // البوتاجاز الأحمر الكبير في ركنه والركن المشطوف السفلي
-  P.push(piece(findCat('rangeRed'),-1.78,-0.35,90));
-  P.push(piece(findCat('chamferBase'),-1.45,0.72,45));
-  P.push(piece(findCat('base'),-1.9,0.95,90));
+    pieces:[],selected:null,openAll:false,night:false,plainWalls:true,client:'',projectName:'مطبخ KitchenDraw',projectId:null};
+  const P=d.pieces;
+  // البوتاجاز الرينج الأحمر في الشمال، ضهره على الحيطة الشمالية، ومفيش عمود جنبه أو وراه
+  P.push(piece(findCat('rangeRed'),-0.7,-1.675,0));
+  // الضلع الغربي السفلي: ملزوق في البوتاجاز من الشمال لحد الركن المشطوف في الجنوب
+  P.push(piece(findCat('base1'),-1.5,-1.675,90,{w:65}));
+  P.push(piece(findCat('drawers3'),-1.5,-0.95,90,{w:80}));
+  P.push(piece(findCat('base'),-1.5,-0.15,90,{w:80}));
+  P.push(piece(findCat('drawerDoors'),-1.5,0.65,90,{w:80}));
+  P.push(piece(findCat('fixed'),-1.5,1.225,90,{w:35}));
+  // الركن المشطوف + الضلع الجنوبي السفلي على الحيطة الأمامية المقفولة
+  P.push(piece(findCat('chamferBase'),-1.35,1.7,180,{w:90}));
+  P.push(piece(findCat('base'),-0.5,1.7,180,{w:80}));
+  P.push(piece(findCat('base1'),0.125,1.7,180,{w:45}));
+  // العلوي الغربي: ركن زجاج في الشمال وبعده وحدات ملزوقة لحد الركن الجنوبي
+  P.push(piece(findCat('cornerWallGlass'),-1.45,-1.65,90,{w:70}));
+  P.push(piece(findCat('wall'),-1.625,-0.8,90,{w:80}));
+  P.push(piece(findCat('wall'),-1.625,0,90,{w:80}));
+  P.push(piece(findCat('wall'),-1.625,0.8,90,{w:80}));
+  P.push(piece(findCat('wall1'),-1.625,1.425,90,{w:45}));
+  // العلوي الجنوبي ملزوق في العلوي الغربي
+  P.push(piece(findCat('chamferWall'),-1.05,1.825,180,{w:80}));
+  P.push(piece(findCat('wall'),-0.2,1.825,180,{w:90}));
+  P.push(piece(findCat('wall1'),0.475,1.825,180,{w:45}));
+  // فاصل حيطة ضلع الحوض + الحوض المزدوج الملون ووحدات ملزوقة حواليه
+  P.push(piece(findCat('partition'),0.85,-0.85,0,{w:190}));
+  P.push(piece(findCat('base1'),0.175,-0.55,0,{w:45}));
+  P.push(piece(findCat('sinkDoubleColor'),0.9,-0.55,0,{w:100}));
+  P.push(piece(findCat('fixed'),1.6,-0.55,0,{w:40}));
+  // علوي الحوض + السخان الحائطي في آخره، كله ملزوق
+  P.push(piece(findCat('wall'),0.35,-0.615,0,{w:80}));
+  P.push(piece(findCat('wall'),1.1,-0.615,0,{w:70}));
+  P.push(piece(findCat('boiler'),1.625,-0.665,0,{w:35}));
   return d;
 }
 S=defaultDesign(1);
@@ -334,10 +342,12 @@ function buildRoom(){
   if(!S.hidden.S)box(W,H,0.12,wallC,-off/2,H/2,D/2+0.06,roomGroup,0.9);
   if(!S.hidden.E){const e=box(0.12,H,D,wallC,W/2+0.06,H/2,0,roomGroup,0.9);e.rotation.y=Math.atan2(off,D)}
   if(!S.hidden.W)box(0.12,H,D,wallC,-W/2-0.06,H/2,0,roomGroup,0.9);
-  // باكسبلاش رخام ورا الكونتر الشمالي والشرقي
-  box(W-0.4,0.62,0.03,S.counter,0,1.2,-D/2+0.02,roomGroup,0.22,0.1);
-  box(0.03,0.62,D-0.4,S.counter,W/2-0.02,1.2,0,roomGroup,0.22,0.1);
-  for(let i=0;i<7;i++){const v=box(0.015,0.6,0.005,'#cfd4da',-W/2+0.5+i*(W-1)/6,1.2,-D/2+0.04,roomGroup,0.3);v.rotation.z=0.5}
+  // باكسبلاش رخام ورا الكونتر الشمالي والشرقي (مش في مثال KitchenDraw عشان حيطة الحوض منفصلة)
+  if(!S.plainWalls){
+    box(W-0.4,0.62,0.03,S.counter,0,1.2,-D/2+0.02,roomGroup,0.22,0.1);
+    box(0.03,0.62,D-0.4,S.counter,W/2-0.02,1.2,0,roomGroup,0.22,0.1);
+    for(let i=0;i<7;i++){const v=box(0.015,0.6,0.005,'#cfd4da',-W/2+0.5+i*(W-1)/6,1.2,-D/2+0.04,roomGroup,0.3);v.rotation.z=0.5}
+  }
   // فتحات: شباك وباب
   S.openings.forEach(o=>{
     if(o.type==='شباك'&&o.wall==='N'&&!S.hidden.N){
@@ -908,8 +918,8 @@ function buildPiece(p){
       carcass();doorPanel(g,w/2,h-0.14,-w/4,-0.04,d/2+0.005,color,true);doorPanel(g,w/2,h-0.14,w/4,-0.04,d/2+0.005,color,false);
       counter();
       [-w/4,w/4].forEach(x=>{
-        box(w/2-0.08,0.03,d-0.14,'#f4f1ea',x,h/2+0.04,0,g,0.25);
-        box(w/2-0.15,0.15,d-0.22,'#6fb7dd',x,h/2-0.03,0,g,0.18,0.1);
+        box(w/2-0.06,0.015,d-0.12,'#f4f1ea',x,h/2+0.045,0,g,0.25);
+        box(w/2-0.14,0.12,d-0.2,'#6fb7dd',x,h/2+0.005,0,g,0.18,0.1);
         box(w/2-0.22,0.02,d-0.3,'#7fb6d9',x,h/2-0.1,0,g,0.25);
         cyl(0.04,0.04,0.015,'#4a4f57',x,h/2-0.085,0,g,18)});
       const curve4=new THREE.CatmullRomCurve3([new THREE.Vector3(0,h/2+0.04,-d/2+0.09),new THREE.Vector3(0,h/2+0.36,-d/2+0.09),new THREE.Vector3(0,h/2+0.42,-d/2+0.28),new THREE.Vector3(0,h/2+0.3,-d/2+0.36)]);
