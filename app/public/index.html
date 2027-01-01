@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1b33">
 <meta name="mobile-web-app-capable" content="yes">
-<title>تصميم المطابخ — خطط. صمم. نفذ باحترافية</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>KITCHEN STUDIO PRO — تصميم المطابخ</title>
 <style>
 :root{--navy:#0d1b33;--navy2:#13294d;--gold:#c9a24b;--gold2:#e6c87a;--ink:#eef2f8;--muted:#9fb0c9;--card:#16294a;--line:#2a4066;--ok:#3ecf8e;--bad:#ff6b6b}
 *{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
@@ -116,7 +121,7 @@ button.big{padding:15px 22px;font-size:17px;border-radius:13px;box-shadow:0 6px 
 </head>
 <body>
 <header>
-  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.9</span></small></div>
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.3.0</span></small></div>
   <div class="spacer"></div>
   <button class="gold big" onclick="newKitchen()">➕ مطبخ جديد</button>
   <input id="clientName" placeholder="اسم العميل" style="width:150px">
@@ -491,13 +496,20 @@ function defaultDesign(variant,src){
   const placeN=(center,it)=>{const ex={w:it.w};if(it.kind==='tall')ex.name='دولاب خزين طويل';
     P.push(piece(findCat(it.kind),-W/2+center/100,-D/2+depthOf(it.kind)/200,0,ex))};
   const placeE=(center,it)=>{P.push(piece(findCat(it.kind),W/2-depthOf(it.kind)/200,-D/2+center/100,-90,{w:it.w}))};
-  const blockedN=openingIntervals(openings,'N');
+  const blockedN=openingIntervals(openings,'N')
+    .concat(columns.filter(c=>c.wall==='N').map(c=>[c.pos-(c.w||30)/2,c.pos+(c.w||30)/2]))
+    // فتحة الحيطة الغربية عند الركن الشمالي الغربي تحجب أول الضلع الشمالي
+    .concat(openings.filter(o=>o.wall==='W'&&o.pos-o.w/2<70).map(()=>[0,70]))
+    .sort((a,b)=>a[0]-b[0]);
   const blockedE=openingIntervals(openings,'E')
     .concat(columns.filter(c=>c.wall==='E').map(c=>[c.pos-(c.w||30)/2,c.pos+(c.w||30)/2]))
+    // فتحة الحيطة الجنوبية عند الركن الجنوبي الشرقي تحجب آخر الضلع الشرقي
+    .concat(openings.filter(o=>o.wall==='S'&&o.pos+o.w/2>N-70).map(()=>[E-70,E]))
     .sort((a,b)=>a[0]-b[0]);
-  // الركن الشمالي الشرقي بس لو مفيش أي فتحة على الضلعين، غير كده الضلعين بيكملوا لحد الركن
+  // حجز ركن بعمق الأجهزة الفعلي (٧٠ سم للتلاجة) دايمًا، أو ٩٠ لو في وحدة ركن:
+  // قبل كده الضلعين كانوا بيكملوا للركن فالتلاجة والبوتاجاز يخبطوا ١٠×١٠
   const cornerBlocked=blockedN.length>0||blockedE.length>0;
-  const northEnd=cornerBlocked?N:N-90, eastStart=cornerBlocked?60:90;
+  const northEnd=cornerBlocked?N-70:N-90, eastStart=cornerBlocked?70:90;
   if(!cornerBlocked)P.push(piece(findCat('cornerLazy'),W/2-0.45,-D/2+0.45,-90));
   const lower=allocateRuns(P,[
     {wall:'N',start:0,end:northEnd,blocked:blockedN,place:placeN},
@@ -585,12 +597,17 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xd7dee8);
 const camera=new THREE.PerspectiveCamera(46,1.6,0.1,100);
 let cam={theta:0.38,phi:1.12,r:5.7,tx:0,ty:0.85,tz:-0.3}, spin=false;
+try{const _ec=document.createElement('canvas');_ec.width=64;_ec.height=64;const _ex=_ec.getContext('2d');
+const _gr=_ex.createLinearGradient(0,0,0,64);_gr.addColorStop(0,'#ffffff');_gr.addColorStop(0.55,'#cfd8e4');_gr.addColorStop(1,'#6b5a44');
+_ex.fillStyle=_gr;_ex.fillRect(0,0,64,64);_ex.fillStyle='#fff8e6';_ex.fillRect(8,6,20,14);
+const _faces=[];for(let i=0;i<6;i++)_faces.push(_ec);
+const _env=new THREE.CubeTexture(_faces);_env.needsUpdate=true;scene.environment=_env;}catch(e){}
 const hemi=new THREE.HemisphereLight(0xfff6e6,0x9aa3ad,1.35);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1d6,2.4);sun.position.set(4,7,5);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;scene.add(sun);
 const fill=new THREE.DirectionalLight(0xeaf2ff,0.65);fill.position.set(-5,4,-3);scene.add(fill);
 const warm=new THREE.PointLight(0xffd9a0,0.9,12);warm.position.set(0,2.7,0.6);scene.add(warm);
-function mat(color,rough,metal){return new THREE.MeshStandardMaterial({color:new THREE.Color(color),roughness:rough==null?0.55:rough,metalness:metal||0})}
+function mat(color,rough,metal){const m=new THREE.MeshStandardMaterial({color:new THREE.Color(color),roughness:rough==null?0.55:rough,metalness:metal||0});m.envMapIntensity=(metal||0)>0.3?1.15:0.55;return m}
 function box(w,h,d,color,x,y,z,parent,rough,metal){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough,metal));
   m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;
@@ -676,9 +693,24 @@ function handle(parent,x,y,z,len){
   if(S.handle==='مخفي'||S.doorStyle==='بدون مقابض (بوش)')return;
   const h=cyl(0.011,0.011,len||0.16,c,x,y,z,parent,10);h.rotation.z=Math.PI/2;return h;
 }
+function frontDecor(parent,w,h,color,cx){
+  const f=(typeof S!=='undefined'&&S.doorFront)||'';
+  if(!f||/Flat|Modern|Handleless/.test(f))return;
+  const z=0.014,dark='#00000033';
+  if(/Shaker|Panel|Classic/.test(f)){const inset=/Slim/.test(f)?0.045:0.075,t=/Slim/.test(f)?0.018:0.03;
+    box(w-inset*2,t,0.012,color,cx,h/2-inset,z,parent,0.4);box(w-inset*2,t,0.012,color,cx,-h/2+inset,z,parent,0.4);
+    box(t,h-inset*2,0.012,color,cx-w/2+inset,0,z,parent,0.4);box(t,h-inset*2,0.012,color,cx+w/2-inset,0,z,parent,0.4);
+    if(/Raised/.test(f))box(w-inset*2-0.05,h-inset*2-0.05,0.008,color,cx,0,z-0.004,parent,0.45);}
+  else if(/Fluted|Ribbed|Slatted/.test(f)){const n=Math.max(4,Math.round(w/0.035));
+    for(let i=0;i<n;i++)box(0.012,h-0.03,0.014,color,cx-w/2+0.02+i*(w-0.04)/Math.max(1,n-1),0,z,parent,0.5);}
+  else if(/Glass|زجاج/.test(f)){const gl=box(w-0.12,h-0.16,0.008,'#cfe6ef',cx,0,z,parent,0.08,0.3);
+    gl.material.transparent=true;gl.material.opacity=0.45;
+    box(w-0.06,0.03,0.014,'#26262a',cx,h/2-0.05,z,parent);box(w-0.06,0.03,0.014,'#26262a',cx,-h/2+0.05,z,parent);}
+  else if(/J-Pull|Finger/.test(f)){box(w-0.04,0.035,0.01,'#1c1c20',cx,h/2-0.035,z,parent,0.6);}
+}
 function doorPanel(g,w,h,x,y,z,color,hingeLeft){
   const pivot=new THREE.Group();pivot.position.set(x+(hingeLeft?-w/2:w/2),y,z);g.add(pivot);
-  const d=box(w-0.004,h-0.004,0.02,color,(hingeLeft?w/2:-w/2),0,0,pivot,0.32);
+  const d=box(w-0.004,h-0.004,0.02,color,(hingeLeft?w/2:-w/2),0,0,pivot,0.32);frontDecor(pivot,w,h,color,(hingeLeft?w/2:-w/2));
   handle(pivot,(hingeLeft?w-0.09:-w+0.09),h/2-0.09,0.035,0.15);
   openables.push({obj:pivot,axis:'y',closed:0,open:(hingeLeft?-1:1)*1.85,t:0});
   return pivot;
@@ -687,7 +719,7 @@ function drawerUnit(g,w,h,d,color,count){
   const dh=h/count;
   for(let i=0;i<count;i++){
     const y=h/2-dh*(i+0.5),dg=new THREE.Group();dg.position.set(0,y,d/2);g.add(dg);
-    box(w-0.004,dh-0.004,0.02,color,0,0,0,dg,0.32);
+    box(w-0.004,dh-0.004,0.02,color,0,0,0,dg,0.32);frontDecor(dg,w,dh,color,0);
     handle(dg,0,dh/2-0.07,0.035,0.2);
     box(w-0.1,0.025,d-0.12,'#d9c9a8',0,-dh/2+0.05,-(d-0.12)/2,dg,0.8);
     box(0.02,dh-0.08,d-0.12,'#d9c9a8',-w/2+0.06,0,-(d-0.12)/2,dg,0.8);
@@ -2054,7 +2086,7 @@ function exportVideo(){
 }
 async function shareProject(){
   const name=($('projectName').value.trim()||'مطبخ-بدون-اسم').replace(/[\\/:*?"<>|]/g,'-');
-  const data={app:'kitchen-design',version:'1.0.9',name,client:$('clientName').value,design:designData(),exportedAt:new Date().toISOString()};
+  const data={app:'kitchen-design',version:'1.3.0',name,client:$('clientName').value,design:designData(),exportedAt:new Date().toISOString()};
   const file=new File([JSON.stringify(data,null,1)],name+'.json',{type:'application/json'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'مشروع مطبخ: '+name,files:[file]});toast('اتشارك المشروع — افتحه على الكمبيوتر من «استيراد مشروع»');return}
@@ -2109,5 +2141,6 @@ try{const q=new URLSearchParams(location.search);
 setTimeout(resize,300);
 
 </script>
+<script src="studio.js"></script>
 </body>
 </html>
