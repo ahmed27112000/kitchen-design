@@ -56,6 +56,26 @@ th,td{border:1px solid #d5dce8;padding:7px 9px;text-align:right;font-size:14px}
 th{background:#0d1b33;color:#fff}
 .toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#0d1b33;border:1px solid var(--gold);color:var(--ink);padding:11px 20px;border-radius:30px;z-index:99;display:none;font-weight:700}
 .proposal{border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;background:rgba(10,21,38,.5)}
+header{box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.panel{box-shadow:0 10px 30px rgba(0,0,0,.28)}
+#stage{box-shadow:0 14px 40px rgba(0,0,0,.4)}
+button{transition:border-color .15s,transform .1s,box-shadow .15s}
+button:active{transform:scale(.97)}
+button.big{padding:15px 22px;font-size:17px;border-radius:13px;box-shadow:0 6px 20px rgba(201,162,75,.35)}
+#steps button{border-radius:12px}
+.guide{border:2px solid var(--gold);border-radius:14px;padding:14px;background:linear-gradient(160deg,rgba(201,162,75,.16),rgba(10,21,38,.55));margin-bottom:12px}
+.guide h3{margin:0 0 8px;font-size:19px}
+.guide ol{margin:6px 0;padding-right:22px;line-height:2;font-size:15px}
+.guide .done{color:var(--ok);font-weight:700}
+#startScreen{position:fixed;inset:0;z-index:80;background:radial-gradient(1000px 600px at 50% -10%,#1d3a68,#0a1526 65%);display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#startScreen.open{display:flex}
+.startCard{max-width:560px;width:100%;text-align:center;background:rgba(22,41,74,.82);border:1px solid var(--gold);border-radius:22px;padding:30px 26px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.startCard .logo{font-size:34px}
+.startCard p{color:var(--muted);line-height:1.9;font-size:16px}
+.startCard .stepsLine{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.startCard .stepsLine span{background:#0a1830;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px}
+.startCard button{width:100%;margin:7px 0;padding:16px;font-size:17px;border-radius:14px}
+.startCard button.main{font-size:20px;padding:19px}
 .proposal b{color:var(--gold2)}
 #plan{width:100%;background:#0a1830;border:1px solid var(--line);border-radius:10px}
 .small{font-size:12px;color:var(--muted)}
@@ -96,8 +116,9 @@ th{background:#0d1b33;color:#fff}
 </head>
 <body>
 <header>
-  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.8</span></small></div>
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.0.9</span></small></div>
   <div class="spacer"></div>
+  <button class="gold big" onclick="newKitchen()">➕ مطبخ جديد</button>
   <input id="clientName" placeholder="اسم العميل" style="width:150px">
   <input id="projectName" placeholder="اسم المشروع" style="width:160px">
   <button onclick="saveProject()">💾 حفظ المشروع</button>
@@ -135,12 +156,22 @@ th{background:#0d1b33;color:#fff}
 <div id="catTabs"></div>
 <div id="catalog"></div>
 <nav id="mobileBar">
+  <button onclick="newKitchen()">➕ جديد</button>
   <button onclick="goStep(1);window.scrollTo({top:document.getElementById('sidePanel').offsetTop-70,behavior:'smooth'})">📐 تقسيم</button>
   <button onclick="goStep(5);window.scrollTo({top:document.getElementById('sidePanel').offsetTop-70,behavior:'smooth'})">✨ توليد</button>
   <button class="gold" onclick="window.scrollTo({top:0,behavior:'smooth'})">👀 عرض ٣D</button>
   <button onclick="saveProject()">💾 حفظ</button>
-  <button onclick="shareProject()">📤 مشاركة</button>
 </nav>
+<div id="startScreen"><div class="startCard">
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية</small></div>
+  <p>ابدأ مطبخ جديد من الصفر: حدد مقاسات الحيطان والفتحات، اختار النوع والألوان، والبرنامج يولّد لك المطبخ جاهز للتعديل.</p>
+  <div class="stepsLine"><span>١ تقسيم الحيطان</span><span>٢ ألوميتال ولا خشب</span><span>٣ الأنواع</span><span>٤ الألوان</span><span>٥ التوليد</span></div>
+  <button class="gold main" onclick="newKitchen()">➕ ابدأ مطبخ جديد</button>
+  <button id="continueBtn" style="display:none" onclick="continueDraft()">↩ كمّل آخر تصميم كنت شغال عليه</button>
+  <button onclick="hideStart();applyExample()">👀 افتح مثال جاهز (مطبخ KitchenDraw)</button>
+  <button onclick="hideStart();openProjects()">📂 مشاريعي المحفوظة</button>
+  <p class="small">عند الزبون على التليفون؟ من خطوة «تقسيم» هتلاقي أسئلة خطوة خطوة بالصور.</p>
+</div></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -388,43 +419,122 @@ function flushChain(p,axis,dir){
     frontier=next;}
   return out;
 }
-function defaultDesign(variant){
+// ===== التوليد بيحترم الفتحات: مفيش قطعة تتولد على شباك أو باب أو فتحة =====
+// (لو أحمد عايز يحط قطعة على شباك بنفسه من الكتالوج أو التحريك، يقدر — المنع على التوليد بس)
+function openingIntervals(openings,wall,exceptType){
+  return (openings||[]).filter(o=>o.wall===wall&&o.type!==exceptType)
+    .map(o=>[o.pos-o.w/2,o.pos+o.w/2]).sort((a,b)=>a[0]-b[0]);
+}
+function freeSegments(start,end,blocked){
+  const segs=[];let cur=start;
+  blocked.forEach(([a,b])=>{if(a>cur)segs.push([cur,Math.min(a,end)]);cur=Math.max(cur,b)});
+  if(cur<end)segs.push([cur,end]);
+  return segs.filter(([a,b])=>b-a>=5);
+}
+// يوزع قطع مطلوبة + حشو على ضلعين، ملزوقة، وبره الفتحات تمامًا.
+// القطعة اللي ما تلاقيش مكان في ضلعها المفضل تروح الضلع التاني، ولو لسه مفيش تتصغر لحد ٤٥سم —
+// بس عمرها ما تتحط على شباك أو باب أو فتحة.
+function allocateRuns(P,runs,items,upper){
+  runs.forEach(r=>{r.segs=freeSegments(r.start,r.end,r.blocked).map(([a,b])=>({a:a,b:b,cur:a}))});
+  const placed=[];
+  const tryPlace=(it,run,shrink)=>{
+    let best=null;
+    run.segs.forEach(sg=>{
+      const rem=sg.b-sg.cur;
+      if(rem>=it.w-0.01){if(!best||rem<best.rem)best={sg:sg,rem:rem,w:it.w}}
+      else if(shrink&&rem>=45){if(!best||rem<best.rem)best={sg:sg,rem:rem,w:Math.floor(rem)}}
+    });
+    if(!best)return false;
+    const it2=Object.assign({},it,{w:best.w});
+    run.place(best.sg.cur+best.w/2,it2);
+    placed.push({run:run.wall,a:best.sg.cur,b:best.sg.cur+best.w,kind:it.kind});
+    best.sg.cur+=best.w;return true;
+  };
+  const pending=[];
+  items.forEach(it=>{
+    const pref=runs.find(r=>r.wall===it.pref)||runs[0];
+    const other=runs.find(r=>r!==pref);
+    if(!tryPlace(it,pref,false)&&!(other&&tryPlace(it,other,false)))pending.push(it);
+  });
+  pending.forEach(it=>{
+    const pref=runs.find(r=>r.wall===it.pref)||runs[0];
+    const other=runs.find(r=>r!==pref);
+    if(!tryPlace(it,pref,true)&&other)tryPlace(it,other,true);
+  });
+  runs.forEach(run=>run.segs.forEach(sg=>{
+    let cur=sg.cur;
+    while(sg.b-cur>=15){
+      let w=[80,60,45,30,15].find(x=>x<=sg.b-cur+0.01)||Math.round(sg.b-cur);
+      if(sg.b-cur-w>0&&sg.b-cur-w<15)w=Math.round(sg.b-cur);
+      const kind=upper?(w<=45?'wall1':'wall'):(w<=45?'base1':(Math.round(cur)%160<80?'drawers3':'base'));
+      run.place(cur+w/2,{kind:kind,w:w});
+      placed.push({run:run.wall,a:cur,b:cur+w,kind:kind});cur+=w;
+    }
+  }));
+  return placed;
+}
+function emptyDesign(){
   uid=1;
-  const base={step:1,walls:{N:460,E:380,S:460,W:380},cornerOffset:0,snap:true,
-    openings:[{type:'شباك',wall:'N',pos:200,w:130},{type:'باب',wall:'S',pos:60,w:90},{type:'فتحة شفاط',wall:'E',pos:150,w:40}],
-    columns:[{wall:'E',pos:320,w:30}],cuts:[],hidden:{S:true,W:true},utils:{plumbing:true,electric:true,gas:true},
+  return {step:1,walls:{N:400,E:320,S:400,W:320},cornerOffset:0,snap:true,
+    openings:[{type:'شباك',wall:'N',pos:200,w:120},{type:'باب',wall:'S',pos:320,w:80}],
+    columns:[],cuts:[],hidden:{S:true,W:true},utils:{plumbing:true,electric:true,gas:true},
+    kitchenType:'alumetal',subtype:'',color:'#f3ead8',color2:'#7a5230',
+    counter:'#17181c',counterName:'رخام أسود بعروق',doorStyle:'مفصلي',handle:'أسود مط',
+    pieces:[],selected:null,openAll:false,night:false,plainWalls:true,client:'',projectName:'',projectId:null};
+}
+function defaultDesign(variant,src){
+  uid=1;
+  const walls=src&&src.walls?Object.assign({},src.walls):{N:460,E:380,S:460,W:380};
+  const openings=src&&src.openings?JSON.parse(JSON.stringify(src.openings))
+    :[{type:'شباك',wall:'N',pos:200,w:130},{type:'باب',wall:'S',pos:60,w:90}];
+  const columns=src&&src.columns?JSON.parse(JSON.stringify(src.columns)):[{wall:'E',pos:320,w:30}];
+  const base={step:1,walls:walls,cornerOffset:src?src.cornerOffset||0:0,snap:true,
+    openings:openings,columns:columns,cuts:src?src.cuts||[]:[],
+    hidden:src&&src.hidden?Object.assign({},src.hidden):{S:true,W:true},
+    utils:src&&src.utils?Object.assign({},src.utils):{plumbing:true,electric:true,gas:true},
     kitchenType:variant===2?'wood':'alumetal',subtype:'',color:variant===2?'#7a5230':(variant===3?'#1d3557':'#f3ead8'),color2:'#7a5230',
     counter:'#17181c',counterName:'رخام أسود بعروق',doorStyle:'مفصلي',handle:'أسود مط',
     pieces:[],selected:null,openAll:false,night:false,client:'',projectName:'',projectId:null};
-  // التوليد ملزوق بالكامل: كل قطعة نهايتها بداية اللي بعدها، وضهرها على الحيطة
-  const P=base.pieces,W=base.walls.N/100,D=base.walls.E/100;
-  const zB=d=>-D/2+d/200, xR=d=>W/2-d/200; // ضهر على الحيطة الشمالية / الشرقية
-  // الضلع الشمالي السفلي من الركن الغربي لحد ضلع الشرق (عمق ٦٠)
-  let cur=-W/2;
-  const north=[['fridge',90],['tall',60],['washerTop',60],['sink',80],['dishwasher',60]];
-  north.forEach(([kind,w])=>{const c=CATALOG[findCat(kind)];
-    const ex={w:w};if(kind==='tall')ex.name='دولاب خزين طويل';P.push(piece(findCat(kind),cur+w/200,zB(c[5]),0,ex));cur+=w/100;});
-  const fillN=Math.round((W/2-0.9-cur)*100); // وحدة أدراج تملأ الباقي بالظبط لحد الركن
-  if(fillN>=15)P.push(piece(findCat('drawers3'),cur+fillN/200,zB(60),0,{w:fillN}));
-  // العلوي الشمالي ملزوق من بعد الدولاب الطويل لحد الركن
-  let ucur=-W/2+1.5;
-  [['wall',80],['dishTwo',60],['glass',60]].forEach(([kind,w])=>{
-    P.push(piece(findCat(kind),ucur+w/200,zB(35),0,{w:w}));ucur+=w/100;});
-  const fillU=Math.round((W/2-0.9-ucur)*100);
-  if(fillU>=15)P.push(piece(findCat(fillU<=45?'wall1':'wall'),ucur+fillU/200,zB(35),0,{w:fillU}));
-  // الركن + الضلع الشرقي السفلي ملزوق لحد الحيطة الجنوبية
-  P.push(piece(findCat('cornerLazy'),W/2-0.45,-D/2+0.45,-90));
-  let ecur=-D/2+0.9;
-  [['stove',60],['drawers4',60],['base',80]].forEach(([kind,w])=>{
-    P.push(piece(findCat(kind),xR(60),ecur+w/200,-90,{w:w}));ecur+=w/100;});
-  const fillE=Math.round((D/2-ecur)*100);
-  if(fillE>=15)P.push(piece(findCat(fillE<=45?'base1':'base'),xR(60),ecur+fillE/200,-90,{w:fillE}));
-  P.push(piece(findCat('hood'),xR(50),-D/2+0.9+0.3,-90));
-  // العلوي الشرقي ملزوق فوق الوحدات السفلية
-  P.push(piece(findCat('wall'),xR(35),D/2-1.3,-90,{w:80}));
-  P.push(piece(findCat(variant===3?'shelves':'wall'),xR(35),D/2-0.45,-90,{w:90}));
-  if(variant===2){P.push(piece(findCat('island'),-0.2,0.55,0));}
-  if(variant===3){P.push(piece(findCat('coffee'),-W/2+0.3,0.6,90));}
+  const P=base.pieces,W=walls.N/100,D=walls.E/100,N=walls.N,E=walls.E;
+  const depthOf=kind=>CATALOG[findCat(kind)][5];
+  const placeN=(center,it)=>{const ex={w:it.w};if(it.kind==='tall')ex.name='دولاب خزين طويل';
+    P.push(piece(findCat(it.kind),-W/2+center/100,-D/2+depthOf(it.kind)/200,0,ex))};
+  const placeE=(center,it)=>{P.push(piece(findCat(it.kind),W/2-depthOf(it.kind)/200,-D/2+center/100,-90,{w:it.w}))};
+  const blockedN=openingIntervals(openings,'N');
+  const blockedE=openingIntervals(openings,'E')
+    .concat(columns.filter(c=>c.wall==='E').map(c=>[c.pos-(c.w||30)/2,c.pos+(c.w||30)/2]))
+    .sort((a,b)=>a[0]-b[0]);
+  // الركن الشمالي الشرقي بس لو مفيش أي فتحة على الضلعين، غير كده الضلعين بيكملوا لحد الركن
+  const cornerBlocked=blockedN.length>0||blockedE.length>0;
+  const northEnd=cornerBlocked?N:N-90, eastStart=cornerBlocked?60:90;
+  if(!cornerBlocked)P.push(piece(findCat('cornerLazy'),W/2-0.45,-D/2+0.45,-90));
+  const lower=allocateRuns(P,[
+    {wall:'N',start:0,end:northEnd,blocked:blockedN,place:placeN},
+    {wall:'E',start:eastStart,end:E,blocked:blockedE,place:placeE}],
+    [{kind:'sink',w:80,pref:'N'},{kind:'stove',w:60,pref:'E'},{kind:'fridge',w:90,pref:'N'},
+     {kind:'washerTop',w:60,pref:'N'},{kind:'dishwasher',w:60,pref:'N'},{kind:'tall',w:60,pref:'N'},
+     {kind:'drawers4',w:60,pref:'E'},{kind:'base',w:80,pref:'E'}],false);
+  const stoveAt=lower.find(x=>x.kind==='stove');
+  if(stoveAt){
+    const sc=(stoveAt.a+stoveAt.b)/2;
+    // الشفاط فوق البوتاجاز بس لو مش على شباك أو باب (فتحة الشفاط نفسها مكانه الطبيعي)
+    if(!openingIntervals(openings,stoveAt.run,'فتحة شفاط').some(([a,b])=>sc+30>a&&sc-30<b)){
+      if(stoveAt.run==='N')P.push(piece(findCat('hood'),-W/2+sc/100,-D/2+0.25,0));
+      else P.push(piece(findCat('hood'),W/2-0.25,-D/2+sc/100,-90));
+    }
+  }
+  const upperBlocked=wall=>blockedNOrE(wall).concat(
+    lower.filter(x=>x.run===wall&&['fridge','tall','stove'].includes(x.kind)).map(x=>[x.a,x.b]))
+    .sort((a,b)=>a[0]-b[0]);
+  function blockedNOrE(wall){return wall==='N'?blockedN:blockedE}
+  allocateRuns(P,[
+    {wall:'N',start:0,end:northEnd,blocked:upperBlocked('N'),place:placeN},
+    {wall:'E',start:eastStart,end:E,blocked:upperBlocked('E'),place:placeE}],
+    [{kind:'wall',w:80,pref:'N'},{kind:'dishTwo',w:60,pref:'N'},{kind:'glass',w:60,pref:'N'},
+     {kind:variant===3?'shelves':'wall',w:80,pref:'E'},{kind:'wall',w:80,pref:'E'}],true);
+  if(variant===2&&!openings.some(o=>o.wall==='S'||o.wall==='W'))P.push(piece(findCat('island'),-0.2,0.55,0));
+  if(variant===3&&!openingIntervals(openings,'W').some(([a,b])=>b>D*100/2-40&&a<D*100/2+110))
+    P.push(piece(findCat('coffee'),-W/2+0.3,0.6,90));
   return base;
 }
 function kitchendrawDesign(){
@@ -473,7 +583,7 @@ function kitchendrawDesign(){
   P.push(piece(findCat('boiler'),1.625,-0.725,0,{w:35}));
   return d;
 }
-S=defaultDesign(1);
+S=emptyDesign();
 // ===== المشهد ثلاثي الأبعاد =====
 const canvas=$('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
@@ -528,10 +638,12 @@ function buildRoom(){
   if(!poly&&!S.hidden.E){const e=box(0.12,H,D,wallC,W/2+0.06,H/2,0,roomGroup,0.9);e.rotation.y=Math.atan2(off,D)}
   if(!poly&&!S.hidden.W)box(0.12,H,D,wallC,-W/2-0.06,H/2,0,roomGroup,0.9);
   // باكسبلاش رخام ورا الكونتر الشمالي والشرقي (مش في مثال KitchenDraw عشان حيطة الحوض منفصلة)
-  if(!S.plainWalls){
-    box(W-0.4,0.62,0.03,S.counter,0,1.2,-D/2+0.02,roomGroup,0.22,0.1);
-    box(0.03,0.62,D-0.4,S.counter,W/2-0.02,1.2,0,roomGroup,0.22,0.1);
-    for(let i=0;i<7;i++){const v=box(0.015,0.6,0.005,'#cfd4da',-W/2+0.5+i*(W-1)/6,1.2,-D/2+0.04,roomGroup,0.3);v.rotation.z=0.5}
+  if(!S.plainWalls&&S.pieces.length){
+    // باكسبلاش على أجزاء بره الشبابيك والفتحات بس
+    freeSegments(20,S.walls.N-20,openingIntervals(S.openings,'N')).forEach(([a,b])=>{
+      if(b-a>=10)box((b-a)/100,0.62,0.03,S.counter,-W/2+(a+b)/200,1.2,-D/2+0.02,roomGroup,0.22,0.1)});
+    freeSegments(20,S.walls.E-20,openingIntervals(S.openings,'E')).forEach(([a,b])=>{
+      if(b-a>=10)box(0.03,0.62,(b-a)/100,S.counter,W/2-0.02,1.2,-D/2+(a+b)/200,roomGroup,0.22,0.1)});
   }
   // فتحات: شباك وباب على أي حيطة
   S.openings.forEach(o=>{
@@ -1190,7 +1302,22 @@ function undo(){if(!history.length)return toast('مفيش حاجة تتراجع'
 function redo(){if(!future.length)return toast('مفيش حاجة تتعاد');history.push(JSON.stringify(S));S=JSON.parse(future.pop());syncInputs();renderAll()}
 function syncInputs(){$('clientName').value=S.client||'';$('projectName').value=S.projectName||''}
 function renderSteps(){
-  $('steps').innerHTML=STEP_NAMES.map((n,i)=>'<button class="'+(S.step===i+1?'on':'')+'" onclick="goStep('+(i+1)+')">'+n+'</button>').join('');
+  $('steps').innerHTML=STEP_NAMES.map((n,i)=>'<button class="'+(S.step===i+1?'on':'')+'" onclick="goStep('+(i+1)+')">'+(i+1<S.step?'✅ ':'')+n+'</button>').join('');
+}
+function hideStart(){$('startScreen').classList.remove('open')}
+function newKitchen(){
+  if(S.pieces.length&&!confirm('تبدأ مطبخ جديد من الصفر؟ التصميم الحالي هيتشال من الشاشة (المحفوظ في مشاريعك زي ما هو).'))return;
+  snapshot();S=emptyDesign();$('clientName').value='';$('projectName').value='';
+  hideStart();renderAll();setView('main');
+  toast('مطبخ جديد فاضي — ابدأ بخطوة ١: مقاسات الحيطان والفتحات');
+  setTimeout(()=>$('sidePanel').scrollIntoView({behavior:'smooth'}),60);
+}
+function continueDraft(){
+  try{const dr=JSON.parse(localStorage.getItem('kitchenDraft')||'null');
+    if(dr&&dr.design&&Array.isArray(dr.design.pieces)){snapshot();S=dr.design;uid=Math.max(1,...S.pieces.map(x=>(x.id||0)+1));
+      $('clientName').value=dr.client||'';$('projectName').value=dr.projectName||'';hideStart();renderAll();return}
+  }catch(e){}
+  toast('مفيش تصميم سابق');
 }
 function goStep(n){S.step=n;renderAll()}
 function planSVG(){
@@ -1500,7 +1627,7 @@ function executeCapture(){
     const defs=[['back','left',-W/2+0.45,-D/2+0.45,45,'start','end'],['back','right',W/2-0.45,-D/2+0.45,-45,'end','start'],
                 ['front','right',W/2-0.45,D/2-0.45,-135,'start','end'],['front','left',-W/2+0.45,D/2-0.45,135,'end','start']];
     const nearSpecial=(side,end)=>{const s=c.sides[side];
-      return [s.sinkPos,s.stovePos,s.fridgePos,s.columnPos,s.doorPos].some(pos=>pos>0&&(end==='start'?pos<150:pos>s.len-150))};
+      return [s.sinkPos,s.stovePos,s.fridgePos,s.columnPos,s.doorPos,s.windowPos].some(pos=>pos>0&&(end==='start'?pos<150:pos>s.len-150))};
     cornerInfo=defs.find(([a,b,,, ,ea,eb])=>!c.sides[a].empty&&!c.sides[b].empty&&!nearSpecial(a,ea)&&!nearSpecial(b,eb))||null;
   }
   const cornerBound=(side)=>{if(!cornerInfo)return null;
@@ -1510,9 +1637,13 @@ function executeCapture(){
     if(s.windowPos>0)S.openings.push({type:'شباك',wall:wallOf[side],pos:Math.round(side==='front'||side==='left'?len-s.windowPos:s.windowPos),w:s.windowW});
     if(s.doorPos>0)S.openings.push({type:'باب',wall:wallOf[side],pos:Math.round(side==='front'||side==='left'?len-s.doorPos:s.doorPos),w:s.doorW});
     if(s.columnPos>0){
-      const at=capPlace(side,s.columnPos,30,W,D);
-      P.push(piece(findCat('partition'),at.x,at.z,at.rot,{w:s.columnW,d:30,h:280,name:'عمود'}));
-      S.columns.push({wall:wallOf[side],pos:Math.round(s.columnPos),w:s.columnW});
+      const colOnOpening=(s.windowPos>0&&Math.abs(s.columnPos-s.windowPos)<(s.columnW+s.windowW)/2)
+        ||(s.doorPos>0&&Math.abs(s.columnPos-s.doorPos)<(s.columnW+s.doorW)/2);
+      if(!colOnOpening){
+        const at=capPlace(side,s.columnPos,30,W,D);
+        P.push(piece(findCat('partition'),at.x,at.z,at.rot,{w:s.columnW,d:30,h:280,name:'عمود'}));
+        S.columns.push({wall:wallOf[side],pos:Math.round(s.columnPos),w:s.columnW});
+      }
     }
     if(s.empty)return;
     // تقصير أول الضلع ٦٠ سم لو الضلع اللي قبله عليه وحدات، عشان الأركان ما تخبطش
@@ -1520,9 +1651,16 @@ function executeCapture(){
     let a=prev.empty?0:(prev.fridgePos>0?70:60),b=len;
     const cb=cornerBound(side);
     if(cb==='start')a=Math.max(a,90); if(cb==='end')b=Math.min(b,len-90);
+    // فتحة قريبة من ركن في حيطة مجاورة: الضلع ده يقف قبلها عشان ما يقفلش عليها
+    const prevSide=c.sides[order[(idx+3)%4]],nextSide=c.sides[order[(idx+1)%4]];
+    const nearEnd=sd=>((sd.windowPos>0&&sd.windowPos>sd.len-75)||(sd.doorPos>0&&sd.doorPos>sd.len-75));
+    const nearStart=sd=>((sd.windowPos>0&&sd.windowPos<75)||(sd.doorPos>0&&sd.doorPos<75));
+    if(nearEnd(prevSide))a=Math.max(a,90);
+    if(nearStart(nextSide))b=Math.min(b,len-90);
     if(side==='left'&&!c.sides.back.empty&&cb!=='end')b=Math.min(b,len-(c.sides.back.fridgePos>0?70:60));
     const obstacles=[];
     if(s.doorPos>0)obstacles.push([s.doorPos-s.doorW/2,s.doorPos+s.doorW/2]);
+    if(s.windowPos>0)obstacles.push([s.windowPos-s.windowW/2,s.windowPos+s.windowW/2]);
     if(s.columnPos>0)obstacles.push([s.columnPos-s.columnW/2,s.columnPos+s.columnW/2]);
     if(s.recessDepth>0)obstacles.push([s.recessPos-s.recessW/2,s.recessPos+s.recessW/2]);
     const specials=[];
@@ -1530,6 +1668,17 @@ function executeCapture(){
     if(s.stovePos>0)specials.push(['stove',s.stovePos,90]);
     if(s.fridgePos>0)specials.push(['fridge',s.fridgePos,80]);
     specials.forEach(([kind,pos,w])=>{
+      // التوليد ما يحطش أي قطعة على شباك أو باب: لو المكان المحدد على فتحة، تترحل لأقرب مكان فاضي
+      const opObs=[];
+      if(s.windowPos>0)opObs.push([s.windowPos-s.windowW/2,s.windowPos+s.windowW/2]);
+      if(s.doorPos>0)opObs.push([s.doorPos-s.doorW/2,s.doorPos+s.doorW/2]);
+      opObs.forEach(([oa,ob])=>{
+        if(pos+w/2>oa&&pos-w/2<ob){
+          const left=oa-w/2,right=ob+w/2;
+          const cand=[left,right].filter(x=>x-w/2>=0&&x+w/2<=len);
+          if(cand.length)pos=cand.sort((x,y)=>Math.abs(x-pos)-Math.abs(y-pos))[0];
+        }
+      });
       const inRecess=(s.recessDepth>0&&Math.abs(pos-s.recessPos)<s.recessW/2)?s.recessDepth:0;
       const at=capPlace(side,pos,kind==='fridge'?70:60,W,D,inRecess);
       P.push(piece(findCat(kind),at.x,at.z,at.rot,{w:w}));
@@ -1560,14 +1709,19 @@ function executeCapture(){
     }
   });
   // المطبقية والسخان والركنة من أسئلة التليفون
+  const onOpening=(s,pos,w)=> (s.windowPos>0&&pos+w/2>s.windowPos-s.windowW/2&&pos-w/2<s.windowPos+s.windowW/2)
+    || (s.doorPos>0&&pos+w/2>s.doorPos-s.doorW/2&&pos-w/2<s.doorPos+s.doorW/2);
+  let skippedNote='';
   order.forEach(side=>{
     const s=c.sides[side];
     if(s.sinkPos>0&&c.dishRack&&c.dishRack!=='none'&&s.upper&&!s.empty){
       const dp=Math.max(35,Math.min(s.len-35,s.sinkPos+(c.dishRack==='shiftR'?70:c.dishRack==='shiftL'?-70:0)));
-      const at=capPlace(side,dp,35,W,D);P.push(piece(findCat('dishIn'),at.x,at.z,at.rot,{w:60}));
+      if(onOpening(s,dp,60))skippedNote+=' المطبقية ما اتحطتش عشان مكانها على شباك أو باب.';
+      else{const at=capPlace(side,dp,35,W,D);P.push(piece(findCat('dishIn'),at.x,at.z,at.rot,{w:60}))}
     }
     if(s.boilerPos>0&&!s.empty){
-      const at=capPlace(side,s.boilerPos,25,W,D);P.push(piece(findCat('boiler'),at.x,at.z,at.rot,{w:45}));
+      if(onOpening(s,s.boilerPos,45))skippedNote+=' السخان ما اتحطش عشان مكانه على شباك أو باب.';
+      else{const at=capPlace(side,s.boilerPos,25,W,D);P.push(piece(findCat('boiler'),at.x,at.z,at.rot,{w:45}))}
     }
   });
   if(cornerInfo){
@@ -1579,9 +1733,9 @@ function executeCapture(){
   if(c.midColumn&&c.midColumn.on){
     P.push(piece(findCat('partition'),-W/2+c.midColumn.x/100,-D/2+c.midColumn.z/100,0,{w:c.midColumn.w,d:c.midColumn.w,h:280,name:'عمود في النص'}));
   }
-  snapAll(0.15); // لزق أي فراغ صغير فاضل (ركن/دخلة) — الفتحات والأبواب مسافاتها كبيرة فمش بتتلمس
+  // من غير snapAll: اللزق ممكن يزق قطعة على شباك أو باب، والتعبئة أصلًا ملزوقة وبره الفتحات
   const recessCount=order.filter(k=>c.sides[k].recessDepth>0).length;
-  c.report='✅ اتنفذ: '+P.length+' قطعة'+(c.cornerType&&c.cornerType!=='none'&&!cornerInfo?' (الركنة ما اتحطتش عشان الأركان مشغولة بأجهزة أو حيطان فاضية)':'')+(c.dishRack&&c.dishRack!=='none'?'، مطبقية '+({auto:'فوق الحوض',shiftR:'مترحلة يمين الحوض',shiftL:'مترحلة شمال الحوض'}[c.dishRack]||''):'')+(c.cornerType&&c.cornerType!=='none'?'، ركنة '+({chamfer:'مشطوفة',doors:'بضلفتين',lazy:'دوّارة'}[c.cornerType]||''):'')+' على '+order.filter(k=>!c.sides[k].empty).length+' حيطان'+(recessCount?'، ودخلة شبه U في '+recessCount+' حيطة':'')+'، والحيطان مرسومة بشكلها الحقيقي.';
+  c.report='✅ اتنفذ: '+P.length+' قطعة'+(c.cornerType&&c.cornerType!=='none'&&!cornerInfo?' (الركنة ما اتحطتش عشان الأركان مشغولة بأجهزة أو حيطان فاضية)':'')+(c.dishRack&&c.dishRack!=='none'?'، مطبقية '+({auto:'فوق الحوض',shiftR:'مترحلة يمين الحوض',shiftL:'مترحلة شمال الحوض'}[c.dishRack]||''):'')+(c.cornerType&&c.cornerType!=='none'?'، ركنة '+({chamfer:'مشطوفة',doors:'بضلفتين',lazy:'دوّارة'}[c.cornerType]||''):'')+' على '+order.filter(k=>!c.sides[k].empty).length+' حيطان'+skippedNote+(recessCount?'، ودخلة شبه U في '+recessCount+' حيطة':'')+'، والحيطان مرسومة بشكلها الحقيقي.';
   S.capture=c;
   renderAll();toast('اتنفذ واترسم المطبخ — '+P.length+' قطعة');
   return true;
@@ -1635,7 +1789,13 @@ function captureTest(n){
 function renderSide(){
   const el=$('sidePanel');let h='';
   if(S.step===1){
-    h=captureHTML()+'<h3>تقسيم المطبخ</h3>'+planSVG()+'<div class="small">اسحب الأركان الدهبي لو المطبخ مش مربع</div>';
+    h='<div class="guide"><h3>👋 ابدأ من هنا — خطوة ١ من ٥</h3><ol>'
+      +'<li class="done">✅ اكتب مقاسات الحيطان تحت</li>'
+      +'<li>'+(S.openings.length?'✅':'⬜')+' ضيف الشبابيك والأبواب والفتحات ('+S.openings.length+' فتحة دلوقتي) — التوليد هيبعد عنها لوحده</li>'
+      +'<li>⬜ دوس «التالي» واختار ألوميتال ولا خشب، وبعدين الألوان</li>'
+      +'<li>⬜ في خطوة ٥ دوس «طبّق الاقتراح» والمطبخ يتولد جاهز</li></ol>'
+      +'<button class="gold big" style="width:100%" onclick="goStep(2)">تمام، الخطوة اللي بعدها ➡</button></div>';
+    h+='<h3>تقسيم المطبخ — مقاسات الحيطان</h3>'+planSVG()+'<div class="small">اسحب الأركان الدهبي لو المطبخ مش مربع</div>';
     h+=numRow('طول الحيطة الشمالية (سم)',S.walls.N,"setWall('N')",200,900);
     h+=numRow('طول الحيطة الشرقية (سم)',S.walls.E,"setWall('E')",200,900);
     h+=numRow('طول الحيطة الجنوبية (سم)',S.walls.S,"setWall('S')",200,900);
@@ -1661,6 +1821,7 @@ function renderSide(){
       h+='<div class="small">المطبخ مش مستطيل؟ فعّل الحيطان بنقاط وحرّك كل نقطة لحد ما الشكل يبقى زي الحقيقي.</div><button class="gold" onclick="startPoly()">فعّل حيطان بنقاط</button>';
     }
     h+='<h4>نقاط التأسيس</h4><div class="chips">'+[['plumbing','سباكة'],['electric','كهرباء'],['gas','غاز']].map(u=>'<button class="'+(S.utils[u[0]]?'on':'')+'" onclick="toggleUtil(\''+u[0]+'\')">'+u[1]+'</button>').join('')+'</div>';
+    h+='<h3 style="margin-top:20px">أو ابدأ من كروكي / صور الحيطان</h3>'+captureHTML();
   }else if(S.step===2){
     h='<h3>المطبخ ألوميتال ولا خشب؟</h3><div class="chips" style="flex-direction:column;align-items:stretch">';
     Object.keys(TYPES).forEach(k=>{h+='<button class="'+(S.kitchenType===k?'on':'')+'" style="padding:15px;font-size:17px" onclick="setType(\''+k+'\')">'+TYPES[k].name+'</button>'});
@@ -1676,7 +1837,7 @@ function renderSide(){
     h+='<h4>نوع الضلفة</h4><div class="chips">'+DOORS.map(d=>'<button class="'+(S.doorStyle===d?'on':'')+'" onclick="setDoor(\''+d+'\')">'+d+'</button>').join('')+'</div>';
     h+='<h4>المقابض</h4><div class="chips">'+HANDLES.map(d=>'<button class="'+(S.handle===d?'on':'')+'" onclick="setHandle(\''+d+'\')">'+d+'</button>').join('')+'</div>';
   }else{
-    h='<h3>التوليد الذاتي</h3><p class="small">٣ اقتراحات جاهزة على مقاسات حيطانك وفتحاتك، اختار وعدّل بعدها براحتك.</p>';
+    h='<h3>التوليد الذاتي</h3><p class="small">٣ اقتراحات على مقاسات حيطانك، ومفيش قطعة هتتولد على شباك أو باب أو فتحة. اختار وعدّل بعدها براحتك.</p>';
     [1,2,3].forEach(v=>{
       const names={1:'العملي — أبيض وجوزي',2:'الخشبي — جزيرة في النص',3:'الكحلي — ركن قهوة'};
       h+='<div class="proposal"><b>اقتراح '+v+': '+names[v]+'</b><div class="small">سعر تقديري: '+fmt(proposalPrice(v))+' ج</div><button class="gold" onclick="applyProposal('+v+')">طبّق الاقتراح</button></div>';
@@ -1710,13 +1871,13 @@ function setColor2(c){snapshot();S.color2=c;renderAll()}
 function setCounter(n,c){snapshot();S.counterName=n;S.counter=c;renderAll()}
 function setDoor(d){snapshot();S.doorStyle=d;renderAll()}
 function setHandle(d){snapshot();S.handle=d;renderAll()}
-function proposalPrice(v){const keep=S,keepUid=uid;const d=defaultDesign(v);S=Object.assign({},keep,{pieces:d.pieces});const p=calcPrice();S=keep;uid=keepUid;return p}
+function proposalPrice(v){const keep=S,keepUid=uid;const d=defaultDesign(v,keep);S=Object.assign({},keep,{pieces:d.pieces});const p=calcPrice();S=keep;uid=keepUid;return p}
 function applyProposal(v){
   snapshot();
   const keep={walls:S.walls,wallPoly:S.wallPoly,wallPolyHidden:S.wallPolyHidden,openings:S.openings,columns:S.columns,cuts:S.cuts,hidden:S.hidden,utils:S.utils,cornerOffset:S.cornerOffset,client:S.client,projectName:S.projectName,projectId:S.projectId};
   const choices={snap:S.snap,kitchenType:S.kitchenType,subtype:S.subtype,color:S.color,color2:S.color2,counter:S.counter,counterName:S.counterName,doorStyle:S.doorStyle,handle:S.handle};
-  const d=defaultDesign(v);
-  S=Object.assign(d,keep,choices,{step:5});snapAll(0.15);
+  const d=defaultDesign(v,S);
+  S=Object.assign(d,keep,choices,{step:5});
   renderAll();toast('اتطبق الاقتراح '+v+' — عدّل أي قطعة براحتك');
 }
 function applyExample(){snapshot();const sn=S.snap;S=kitchendrawDesign();S.snap=sn;snapAll(0.15);renderAll();toast('اتفتح مثال مطبخ KitchenDraw — عدّل أي قطعة براحتك')}
@@ -1902,7 +2063,7 @@ function exportVideo(){
 }
 async function shareProject(){
   const name=($('projectName').value.trim()||'مطبخ-بدون-اسم').replace(/[\\/:*?"<>|]/g,'-');
-  const data={app:'kitchen-design',version:'1.0.8',name,client:$('clientName').value,design:designData(),exportedAt:new Date().toISOString()};
+  const data={app:'kitchen-design',version:'1.0.9',name,client:$('clientName').value,design:designData(),exportedAt:new Date().toISOString()};
   const file=new File([JSON.stringify(data,null,1)],name+'.json',{type:'application/json'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'مشروع مطبخ: '+name,files:[file]});toast('اتشارك المشروع — افتحه على الكمبيوتر من «استيراد مشروع»');return}
@@ -1942,12 +2103,16 @@ fetch('/api/state').then(r=>r.json()).then(d=>{if(d.version)$('ver').textContent
 resize();renderAll();animate();
 // فتح مباشر من رابط: ?example=1&theta=..&phi=..&r=..&hide=3,4 (أضلع حيطان مخفية)
 try{const q=new URLSearchParams(location.search);
-  if(!q.get('example')&&!q.get('captureTest')&&(q.get('mobile')||innerWidth<=760)){
-    const dr=JSON.parse(localStorage.getItem('kitchenDraft')||'null');
-    if(dr&&dr.design&&Array.isArray(dr.design.pieces)){S=dr.design;uid=Math.max(1,...S.pieces.map(x=>(x.id||0)+1));$('clientName').value=dr.client||'';$('projectName').value=dr.projectName||'';renderAll();toast('رجعنا لآخر تصميم كنت شغال عليه على التليفون')}
-  }
   if(q.get('example')){S=kitchendrawDesign();if(q.get('hide')!==null)S.wallPolyHidden=S.wallPoly.map((_,i)=>q.get('hide').split(',').includes(String(i)));renderAll()}
-  if(q.get('captureTest'))captureTest(Number(q.get('captureTest')));
+  else if(q.get('captureTest'))captureTest(Number(q.get('captureTest')));
+  else if(q.get('genTest')){S.step=5;applyProposal(Number(q.get('genTest'))||1)}
+  else{
+    // البداية واضحة: شاشة بداية، مش مطبخ جاهز يتوّه
+    try{const dr=JSON.parse(localStorage.getItem('kitchenDraft')||'null');
+      if(dr&&dr.design&&Array.isArray(dr.design.pieces)&&dr.design.pieces.length)$('continueBtn').style.display='block';
+    }catch(e){}
+    $('startScreen').classList.add('open');
+  }
   ['theta','phi','r','tx','ty','tz'].forEach(k=>{if(q.get(k)!==null)cam[k]=Number(q.get(k))});
 }catch(e){}
 setTimeout(resize,300);
