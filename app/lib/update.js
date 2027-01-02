@@ -110,7 +110,11 @@ function startUpdater(rootDir, staging, dataDir, opts) {
       '@echo off', 'chcp 65001 >nul',
       ':wait', 'tasklist /FI "PID eq ' + pid + '" 2>nul | find "' + pid + '" >nul',
       'if not errorlevel 1 ( ping -n 2 127.0.0.1 >nul & goto wait )',
+      'set "BACKUP=' + path.join(dataDir, 'updates', 'backup-before-update') + '"',
+      'if exist "%BACKUP%" rmdir /s /q "%BACKUP%"',
+      'robocopy "' + rootDir + '" "%BACKUP%" /E /XD data /XF node.exe >nul',
       'robocopy "' + staging + '" "' + rootDir + '" /E /XD data /XF node.exe >nul',
+      'if errorlevel 8 robocopy "%BACKUP%" "' + rootDir + '" /E /XD data /XF node.exe >nul',
       'start "" "' + path.join(rootDir, 'START.bat') + '"',
       'del /q "' + script + '" >nul 2>nul'
     ].join('\r\n');
@@ -118,7 +122,10 @@ function startUpdater(rootDir, staging, dataDir, opts) {
     body = [
       '#!/bin/sh',
       'while kill -0 ' + pid + ' 2>/dev/null; do sleep 1; done',
-      'cp -r "' + staging + '/." "' + rootDir + '/"',
+      'BACKUP="' + path.join(dataDir, 'updates', 'backup-before-update') + '"',
+      'rm -rf "$BACKUP" && mkdir -p "$BACKUP"',
+      '(cd "' + rootDir + '" && tar cf - --exclude=data --exclude=node.exe .) | (cd "$BACKUP" && tar xf -)',
+      'if ! cp -r "' + staging + '/." "' + rootDir + '/"; then cp -r "$BACKUP/." "' + rootDir + '/"; fi',
       'cd "' + rootDir + '" && nohup node app/server.js >> data/server.log 2>&1 &',
       'rm -f "' + script + '"'
     ].join('\n');
@@ -131,4 +138,4 @@ function startUpdater(rootDir, staging, dataDir, opts) {
   child.unref();
   return script;
 }
-module.exports = { currentVersion, cmpVersion, check, stage, startUpdater, VERSION_URLS };
+module.exports = { currentVersion, cmpVersion, check, stage, startUpdater, safeRel, VERSION_URLS };

@@ -121,7 +121,7 @@ button.big{padding:15px 22px;font-size:17px;border-radius:13px;box-shadow:0 6px 
 </head>
 <body>
 <header>
-  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.3.0</span></small></div>
+  <div class="logo">تصميم المطابخ<small>خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.4.0</span></small></div>
   <div class="spacer"></div>
   <button class="gold big" onclick="newKitchen()">➕ مطبخ جديد</button>
   <input id="clientName" placeholder="اسم العميل" style="width:150px">
@@ -308,6 +308,7 @@ const COUNTERS=[['رخام أسود بعروق','#17181c'],['رخام أبيض �
 const DOORS=['مفصلي','جرار','رفع لأعلى','قابلة للطي','جرار مخفي','ثابتة','بدون مقابض (بوش)','شيش','زجاج بإطار','كلاسيك بفريم'];
 const HANDLES=['أسود مط','دهبي','فضي','روز جولد','مخفي','خشب','كريستال'];
 let S=null, history=[], future=[];
+Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v}}); // v1.4: الوحدة الهندسية تقرأ نفس التصميم
 function piece(catIdx,x,z,rot,extra){
   const c=CATALOG[catIdx];
   return Object.assign({id:uid++,cat:c[0],name:c[1],kind:c[3],x:x,z:z,rot:rot||0,w:c[4],d:c[5],h:c[6],y:c[7],price:c[8],cut:0,color:''},extra||{});
@@ -315,7 +316,7 @@ function piece(catIdx,x,z,rot,extra){
 function findCat(kind,name){return CATALOG.findIndex(c=>c[3]===kind&&(!name||c[1]===name))}
 
 // ===== اللزق التلقائي (snap): أي قطعة تتلزق في اللي جنبها من غير فراغ =====
-function extents(p){const r=((p.rot||0)%180+180)%180;return r===90?{ew:p.d/100,ed:p.w/100}:{ew:p.w/100,ed:p.d/100}}
+function extents(p){const a=(p.rot||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return{ew:(p.w*c+p.d*s)/100,ed:(p.w*s+p.d*c)/100}}
 function yOverlap(a,b){return Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)}
 function footOverlap(a,b,shrink){const ea=extents(a),eb=extents(b),sh=shrink||0;
   return Math.abs(a.x-b.x)<(ea.ew+eb.ew)/2-sh&&Math.abs(a.z-b.z)<(ea.ed+eb.ed)/2-sh&&yOverlap(a,b)>5}
@@ -358,7 +359,9 @@ function roomBounds(){
     return{minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)}}
   return{minX:-S.walls.N/200,maxX:S.walls.N/200,minZ:-S.walls.E/200,maxZ:S.walls.E/200};
 }
-function insideRoom(p){const e=extents(p),b=roomBounds();
+function insideRoom(p){
+  if(window.KitchenEngineering&&S&&S.walls){try{return KitchenEngineering.polyInsideRoom(S,KitchenEngineering.piecePolygon(S,p))}catch(e){}}
+  const e=extents(p),b=roomBounds();
   return p.x-e.ew/2>=b.minX-0.01&&p.x+e.ew/2<=b.maxX+0.01&&p.z-e.ed/2>=b.minZ-0.01&&p.z+e.ed/2<=b.maxZ+0.01}
 // مكان ملزوق لقطعة جديدة: جنب قطعة موجودة في نفس الدور، أو على حيطة من أولها
 function placeFlush(p){
@@ -2086,7 +2089,7 @@ function exportVideo(){
 }
 async function shareProject(){
   const name=($('projectName').value.trim()||'مطبخ-بدون-اسم').replace(/[\\/:*?"<>|]/g,'-');
-  const data={app:'kitchen-design',version:'1.3.0',name,client:$('clientName').value,design:designData(),exportedAt:new Date().toISOString()};
+  const data={app:'kitchen-design',version:'1.4.0',name,client:$('clientName').value,design:designData(),exportedAt:new Date().toISOString()};
   const file=new File([JSON.stringify(data,null,1)],name+'.json',{type:'application/json'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'مشروع مطبخ: '+name,files:[file]});toast('اتشارك المشروع — افتحه على الكمبيوتر من «استيراد مشروع»');return}
@@ -2142,5 +2145,6 @@ setTimeout(resize,300);
 
 </script>
 <script src="studio.js"></script>
+<script src="engineering.js"></script>
 </body>
 </html>

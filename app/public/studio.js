@@ -861,7 +861,7 @@ function injectStudioUI(){
     var main=startCard.querySelector('button.main');
     if(main&&main.nextSibling)startCard.insertBefore(sb,main.nextSibling);else startCard.appendChild(sb);}
   var logo=document.querySelector('.logo small');
-  if(logo)logo.innerHTML='KITCHEN STUDIO PRO — خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.3.0</span>';
+  if(logo)logo.innerHTML='KITCHEN STUDIO PRO — خطط. صمم. نفذ باحترافية — نسخة <span id="ver">1.4.0</span>';
 }
 /* ===== 1.2.0: واجهات وقطاعات، إدارة كتالوج، حالة مشروع، أدوات قطعة، طبقات، مواد ===== */
 var MATERIALS=['MDF','HDF','PVC','Acrylic أكريليك','Laminate لامينيت','High Gloss لامع','Super Matte مطفي','PET','Veneer قشرة','Natural Wood خشب طبيعي','Solid Wood خشب مصمت','Compact Laminate','Fenix','Stainless Steel استانلس','Alumetal ألوميتال'];
@@ -1844,7 +1844,7 @@ function genGenerate(src,opts){
   var upperModes=['wall','shelves','glass','lift'];
   var tallKinds=['tall','ovenUnit','pantryPull','tallDrawers',null];
   var materials=['MDF','Acrylic أكريليك','PVC','Natural Wood خشب طبيعي','Alumetal ألوميتال','Super Matte مطفي'];
-  var candidates=[],seen={},tried=0,built=0;
+  var candidates=[],seen={},tried=0,built=0,rejections={},validTotal=0;function rejectWhy(msg){var k=String(msg).replace(/^[^-:]+[:：]\s*/,'').slice(0,60);rejections[k]=(rejections[k]||0)+1}
   var combos=[];
   shapes.forEach(function(shape){
     (shapeSets[shape]||[]).forEach(function(runs){
@@ -1880,7 +1880,9 @@ function genGenerate(src,opts){
     var sig=genSignature(d);
     if(seen[sig])return;seen[sig]=1;
     var val=genValidate(d,opts);
-    if(!val.ok)return;
+    if(window.KitchenEngineering){var ev=KitchenEngineering.validateEngineering(d,{});if(!ev.ok){ev.errors.forEach(function(e){rejectWhy(e.msg)});return}}
+    if(!val.ok){val.errors.forEach(rejectWhy);return}
+    validTotal++;
     // السعر من محرك التسعير الحالي
     var keepS=S,price=0;
     S=d;try{price=pricingBreakdown().total}catch(e){price=calcPrice()}S=keepS;
@@ -1918,7 +1920,7 @@ function genGenerate(src,opts){
       c.meta.cornerUnit?'وحدة ركن حقيقية':'ركن محجوز بعمق الأجهزة',
       'نمط: '+c.meta.style+' • واجهة: '+(c.design.doorFront||'—')+' • خامة: '+(c.design.materialName||'—')];
   });
-  return{results:selected,requested:want,tried:tried,built:built,validCount:selected.length,ms:Math.round((typeof performance!=='undefined'?performance.now():Date.now())-_t0),
+  return{results:selected,requested:want,tried:tried,built:built,validCount:validTotal,rejections:rejections,ms:Math.round((typeof performance!=='undefined'?performance.now():Date.now())-_t0),
     note:selected.length<want?'القيود الهندسية سمحت بـ '+selected.length+' تصميم صالح بس من '+want+' مطلوبين، فعرضنا الصالح فقط.':''};
 }
 function showGenerator(){
@@ -1980,6 +1982,7 @@ function showGenCompare(){
   var rep=window._genReport||{};
   var h='<h2>✨ مقارنة التصميمات المولدة ('+genResults.length+')</h2>'+
   (rep.note?'<p style="color:#9a5b00;font-weight:700">'+esc(rep.note)+'</p>':'')+
+  (rep.rejections&&Object.keys(rep.rejections).length?'<p class="small" style="color:#7a2d1a">أسباب رفض التصميمات غير الصالحة: '+Object.keys(rep.rejections).sort(function(a,b){return rep.rejections[b]-rep.rejections[a]}).slice(0,5).map(function(k){return esc(k)+' ('+rep.rejections[k]+')'}).join(' • ')+'</p>':'')+
   '<p class="small" style="color:#5a6a84">اتقيّم '+rep.tried+' احتمال خوارزميًا جوه البرنامج، واتعرض الصالح بس. المعاينة بتفتح التصميم في مشهد 3D الرئيسي للتدوير والتقريب، و«مقارنة التصميمات» في شريط الأدوات بترجعك هنا.</p>'+
   '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px">'+cards+'</div>'+
   '<div class="row" style="margin-top:12px"><button onclick="showGenerator()">✨ توليد تاني باختيارات مختلفة</button></div>';
@@ -2193,7 +2196,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 try{
   var q=new URLSearchParams(location.search);
   var openMap={studio:showStudio,plan:function(){showPlan2D()},templates:showTemplates,pricing:showPricing,
-    cutting:showCuttingStudio,assistant:showAssistant,scanner:showScanner,validation:showValidation,report:showReport,elevations:function(){showElevations()},materials:showMaterials,catalogmanage:showCatalogManage,status:showProjectStatus,generator:showGenerator};
+    cutting:function(){window.showCuttingStudio()},assistant:showAssistant,scanner:showScanner,validation:function(){window.showValidation()},report:showReport,elevations:function(){showElevations()},materials:showMaterials,catalogmanage:showCatalogManage,status:showProjectStatus,generator:showGenerator};
   if(q.get('example')){hideStart();setTimeout(function(){applyExample();if(q.get('open')&&openMap[q.get('open')])setTimeout(openMap[q.get('open')],300)},350)}
   else if(q.get('open')&&openMap[q.get('open')]){hideStart();setTimeout(openMap[q.get('open')],350)}
   if(q.get('deepTest')){hideStart();setTimeout(deepTests,400)}

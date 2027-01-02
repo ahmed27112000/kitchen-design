@@ -1,12 +1,12 @@
 {
- "version": "1.3.0",
- "notes": "١.٣.٠ Smart Kitchen Generator: توليد ٣ أو ٥ أو ١٠ تصميمات مطابخ مختلفة خوارزميًا جوه البرنامج وأوفلاين بالكامل من غير أي API خارجي، بفحص صارم قبل العرض (تداخل وحوائط وباب/شباك بما فيه الركن المجاور وفتح ضلف وأدراج وحركة)، مقارنة ومعاينة 3D وفتح في المحرر وحفظ كمشروع أو نسخة. وإصلاح خبط ركن الضلعين في التوليد القديم والقوالب وحجز عمق الأجهزة وفتحات الركن المجاور.",
- "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.3.0/Kitchen-Design-v1.3.0.zip",
+ "version": "1.4.0",
+ "notes": "١.٤.٠ Engineering Reliability: قياسات موحدة من مصدر واحد، فحص هندسي بمضلعات حقيقية (تدوير/شطف/حوائط غير منتظمة/خلوص فتحات وفتح ضلف)، قائمة تصنيع برقم وحواف PVC وعروق وبوابة اعتماد قص، توزيع ألواح Kerf وهامش وعروق، قطاعات تنفيذية بمناسيب وتفاصيل ركن ودرج، أسباب رفض في المولد، حفظ ذري واسترداد، تحديث مع رجوع تلقائي، اختبارات قبول هندسي آلية.",
+ "url": "https://github.com/ahmed27112000/kitchen-design/releases/download/v1.4.0/Kitchen-Design-v1.4.0.zip",
  "files": [
   {
    "path": "README-AR.txt",
-   "sha256": "097f8e24c7fb2480fca368ba3283e4976cfe9e9165070a068b97629d4f76db39",
-   "size": 3737
+   "sha256": "a3476a043afa075937464eb01f88e775715135aa8bacd9956cda13edd9726c2d",
+   "size": 5025
   },
   {
    "path": "START.bat",
@@ -30,12 +30,12 @@
   },
   {
    "path": "app/lib/update.js",
-   "sha256": "9d0369e7827f9898290084b432efd330ccf4578f2b42bcf9cb85d7263e95f57b",
-   "size": 6825
+   "sha256": "baf5be3b099395678630458abb25a1b0721f5e8a961b291bc76397d2e104d136",
+   "size": 7429
   },
   {
    "path": "app/package.json",
-   "sha256": "c5b4a6198f7aebfdb9fe25fd114f9270f7b0f7dce40b577c0e2031b6e77c1ec3",
+   "sha256": "491f3ba39881eb60e1244e6b7071f76b919144e0596d42dcb81fbd66481970eb",
    "size": 169
   },
   {
@@ -55,8 +55,8 @@
   },
   {
    "path": "app/public/index.html",
-   "sha256": "72d4f8460f944df2e61759b5aa92328727cb553bda903a670bf4ed7a18a79276",
-   "size": 162188
+   "sha256": "9257d58bd61b7927793f2fdf34f011a7685088ae8c76258e500c7206b810f4a3",
+   "size": 162535
   },
   {
    "path": "app/public/manifest.webmanifest",
@@ -65,13 +65,18 @@
   },
   {
    "path": "app/public/studio.js",
-   "sha256": "048699a4750d920c4b4ba337616a75a53e3e1d4ebaec748af61884dbc152e701",
-   "size": 163165
+   "sha256": "ec7188e0a873d7ffc50a5ef505e078cd569f04a27d67a0a79e344840c820b5ad",
+   "size": 163919
+  },
+  {
+   "path": "app/public/engineering.js",
+   "sha256": "a2d2b853a05dc9db79fbbd5347ff0c08601cc13724f4a2b346b956812a254def",
+   "size": 41140
   },
   {
    "path": "app/public/sw.js",
-   "sha256": "62caf0c539b8cb3e7a203a2952a78c2b3f35e56ef6da53711c1fd9f030a932f1",
-   "size": 1568
+   "sha256": "b6e05083ad6f647369e143d92f44ba6e6cadc4dc9fa4fada2d789657927897bf",
+   "size": 1586
   },
   {
    "path": "app/public/three.min.js",
@@ -80,13 +85,13 @@
   },
   {
    "path": "app/server.js",
-   "sha256": "ab7e9ef48ed4f6a0f4119ade87156eba02d6759304d5e382c978cac7b103fce1",
-   "size": 5847
+   "sha256": "af853ed504a7d132f487166638db0d76fea36961a3ff0d15e64e4b68be7a1871",
+   "size": 6971
   },
   {
    "path": "phone.html",
-   "sha256": "972aad137adf56e178c1272acc504c50b4d6433ca381322b3abba934e2f05465",
-   "size": 995051
+   "sha256": "1d8d0a0a7c781345f06d5cf4083c23178c10071794ccaf99bc59718da80e20d2",
+   "size": 1037273
   }
  ]
 }

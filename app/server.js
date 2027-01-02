@@ -13,13 +13,24 @@ fs.mkdirSync(DATA, { recursive: true });
 const PROJECTS_FILE = path.join(DATA, 'projects.json');
 
 function readProjects() {
-  try { const d = JSON.parse(fs.readFileSync(PROJECTS_FILE, 'utf8')); return Array.isArray(d) ? d : []; }
-  catch (e) { return []; }
+  for (const f of [PROJECTS_FILE, PROJECTS_FILE + '.bak']) {
+    try { const d = JSON.parse(fs.readFileSync(f, 'utf8')); if (Array.isArray(d)) return d; } catch (e) {}
+  }
+  return [];
 }
 function writeProjects(list) {
+  // كتابة ذرية: ملف مؤقت + fsync + نسخة احتياطية من السابق قبل الاستبدال
   const tmp = PROJECTS_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(list, null, 1), 'utf8');
+  const fd = fs.openSync(tmp, 'w');
+  try { fs.writeSync(fd, JSON.stringify(list, null, 1), null, 'utf8'); fs.fsyncSync(fd); }
+  finally { fs.closeSync(fd); }
+  try { if (fs.existsSync(PROJECTS_FILE)) fs.copyFileSync(PROJECTS_FILE, PROJECTS_FILE + '.bak'); } catch (e) {}
   fs.renameSync(tmp, PROJECTS_FILE);
+  try { fs.copyFileSync(PROJECTS_FILE, PROJECTS_FILE + '.bak'); } catch (e) {}
+}
+function validDesign(d) {
+  return d && typeof d === 'object' && d.walls && ['N','E','S','W'].every(k => Number(d.walls[k]) > 0)
+    && Array.isArray(d.pieces) && d.pieces.every(x => x && isFinite(x.w) && isFinite(x.d) && isFinite(x.h));
 }
 function json(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -46,12 +57,18 @@ const server = http.createServer(async (req, res) => {
     // حماية: البرنامج محلي بس
     const host = String(req.headers.host || '');
     if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) return json(res, 403, { error: 'البرنامج بيشتغل على الجهاز ده بس' });
+    // حماية CSRF: أي POST لازم ييجي من صفحة البرنامج نفسها، مش موقع خارجي
+    if (req.method === 'POST') {
+      const origin = String(req.headers.origin || '');
+      if (origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin))
+        return json(res, 403, { error: 'طلب من مصدر خارجي مرفوض' });
+    }
 
     if (p === '/api/state') return json(res, 200, { version: update.currentVersion(), projects: readProjects().length });
     if (p === '/api/projects' && req.method === 'GET') return json(res, 200, { projects: readProjects() });
     if (p === '/api/projects' && req.method === 'POST') {
       const body = await readBody(req);
-      if (!body || !body.name || !body.design) return json(res, 400, { error: 'اسم المشروع والتصميم لازمين' });
+      if (!body || !body.name || !validDesign(body.design)) return json(res, 400, { error: 'اسم المشروع وتصميم سليم (حوائط وقطع) لازمين' });
       const list = readProjects();
       const now = new Date().toISOString();
       let proj = body.id ? list.find(x => x.id === body.id) : null;

@@ -1,7 +1,7 @@
 /* KITCHEN STUDIO PRO — Service Worker: البرنامج يفتح ويشتغل أوفلاين بعد أول مرة.
    المشاريع والبيانات في IndexedDB/localStorage على الجهاز، مش في الكاش ده. */
-var CACHE = 'kitchen-studio-pro-v1.3.0';
-var ASSETS = ['./', 'index.html', 'studio.js', 'three.min.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+var CACHE = 'kitchen-studio-pro-v1.4.0';
+var ASSETS = ['./', 'index.html', 'studio.js', 'engineering.js', 'three.min.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });
