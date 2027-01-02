@@ -55,8 +55,8 @@
   },
   {
    "path": "app/public/index.html",
-   "sha256": "9257d58bd61b7927793f2fdf34f011a7685088ae8c76258e500c7206b810f4a3",
-   "size": 162535
+   "sha256": "a7076474f72cf5ce63c8fe06e370990db857abb7c063cf1e468c5d1a32143360",
+   "size": 164869
   },
   {
    "path": "app/public/manifest.webmanifest",
@@ -90,8 +90,8 @@
   },
   {
    "path": "phone.html",
-   "sha256": "1d8d0a0a7c781345f06d5cf4083c23178c10071794ccaf99bc59718da80e20d2",
-   "size": 1037273
+   "sha256": "40c3ab6089e17ea6ea09b114a070d42b264d972806807962827dbe286164a1d7",
+   "size": 1039607
   }
  ]
 }
